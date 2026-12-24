@@ -49,6 +49,7 @@ namespace Dustland.Gameplay
         [SerializeField] private AudioClip horsePatClip;
 
         public DuelPhase CurrentPhase { get; private set; } = DuelPhase.Inactive;
+        public AudioClip DuelAmbienceClip => duelConfig != null ? duelConfig.duelAmbienceClip : null;
         public event Action<bool> OnDuelCompleted; // true = player won, false = boss won
 
         private AudioSource _cueAudio;

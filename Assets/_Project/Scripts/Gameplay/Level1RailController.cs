@@ -679,9 +679,18 @@ namespace Dustland.Gameplay
 
         private IEnumerator DelayedBossDuelEntryRoutine()
         {
-            // Let the last enemy finish falling and the dust settle cleanly before introducing the Boss!
+            // Immediately switch to the duel track (e.g. duel.mp3 on Level 1) right after the last enemy falls
+            // and keep it playing continuously into the Boss arrival & READY-STEADY-GO!
             if (statusText != null) statusText.text = "";
-            GameManager.Instance?.Audio?.StopMusic(1.2f);
+            AudioClip duelTrack = bossDuelController != null ? bossDuelController.DuelAmbienceClip : null;
+            if (duelTrack != null)
+            {
+                GameManager.Instance?.Audio?.PlayMusic(duelTrack, 0.55f);
+            }
+            else
+            {
+                GameManager.Instance?.Audio?.StopMusic(1.2f);
+            }
             yield return new WaitForSeconds(1.9f);
             if (_isDead) yield break;
             if (statusText != null) statusText.text = "DUEL FINAL";

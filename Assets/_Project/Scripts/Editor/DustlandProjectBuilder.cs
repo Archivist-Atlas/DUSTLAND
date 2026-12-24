@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.4";
-            PlayerSettings.Android.bundleVersionCode = 5;
+            PlayerSettings.bundleVersion = "1.0.5";
+            PlayerSettings.Android.bundleVersionCode = 6;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -2914,10 +2914,12 @@ namespace Dustland.Editor
             }
         }
 
-        private static Transform BuildWantedBoard(Transform parent, Terrain terrain, Vector3 pos)
+        private static Transform BuildWantedBoard(
+            Transform parent, Terrain terrain, Vector3 pos,
+            string posterTexPath = null, string posterMatPath = null, string boardName = "WantedBoard_Boss1")
         {
             float groundY = terrain.SampleHeight(pos) + terrain.transform.position.y;
-            var boardRoot = new GameObject("WantedBoard_Boss1");
+            var boardRoot = new GameObject(boardName);
             boardRoot.transform.SetParent(parent, false);
             boardRoot.transform.position = new Vector3(pos.x, groundY, pos.z);
 
@@ -2951,8 +2953,10 @@ namespace Dustland.Editor
             }
 
             // Wanted Poster Quad mounted flush on the front face of MurWanted (-Z facing approaching hero)
-            Texture2D wantedTex = AssetDatabase.LoadAssetAtPath<Texture2D>(UiArtDir + "/Wanted_Boss1.png");
-            Material posterMat = CreateUrpLitMaterial(MaterialsDir + "/Mat_WantedPoster_Boss1.mat", wantedTex, null, Color.white, smoothness: 0.02f);
+            string texPath = string.IsNullOrEmpty(posterTexPath) ? (UiArtDir + "/Wanted_Boss1.png") : posterTexPath;
+            string matPath = string.IsNullOrEmpty(posterMatPath) ? (MaterialsDir + "/Mat_WantedPoster_Boss1.mat") : posterMatPath;
+            Texture2D wantedTex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            Material posterMat = CreateUrpLitMaterial(matPath, wantedTex, null, Color.white, smoothness: 0.02f);
 
             GameObject poster = GameObject.CreatePrimitive(PrimitiveType.Quad);
             poster.name = "WantedPoster_Quad";
@@ -3102,7 +3106,19 @@ namespace Dustland.Editor
             cfg.steadyMaxWaitSeconds = 3.6f;
             cfg.minReactionMs = 420;
             cfg.maxReactionMs = 520;
-            cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/Dusty Frontier Ambience.mp3");
+            string duelMp3Path = ProjectRoot + "/Audio/Ambience/duel.mp3";
+            AudioImporter duelImp = AssetImporter.GetAtPath(duelMp3Path) as AudioImporter;
+            if (duelImp != null)
+            {
+                var ss = duelImp.defaultSampleSettings;
+                if (ss.loadType != AudioClipLoadType.Streaming)
+                {
+                    ss.loadType = AudioClipLoadType.Streaming;
+                    duelImp.defaultSampleSettings = ss;
+                    duelImp.SaveAndReimport();
+                }
+            }
+            cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(duelMp3Path);
             cfg.readyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelReady.wav");
             cfg.steadyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelSteady.wav");
             cfg.goCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelGo.wav");
@@ -3790,10 +3806,17 @@ namespace Dustland.Editor
             urpCam.renderPostProcessing = true;
             urpCam.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
 
+            Transform heroIntroL2 = SpawnHeroForIntro(envRoot.transform, terrain, new Vector3(-2.3f, 0f, -10.5f), "Hero_IntroCharacter_L2");
             Transform fallenHeroBody = SpawnHeroForIntro(envRoot.transform, terrain, new Vector3(0f, 0f, -18f), "Hero_FallenDeathBody");
             if (fallenHeroBody != null) fallenHeroBody.gameObject.SetActive(false);
 
             FirstPersonColtController coltCtrl = BuildFirstPersonColtRig(camGo.transform);
+
+            // 3D Wooden WANTED Board for Boss 2 (EL DIABLO — $1500) at the start of Level 2!
+            Transform posterTransformL2 = BuildWantedBoard(
+                envRoot.transform, terrain, new Vector3(-1.35f, 0f, -6.2f),
+                UiArtDir + "/Wanted_Boss2.png", MaterialsDir + "/Mat_WantedPoster_Boss2.mat", "WantedBoard_Boss2"
+            );
 
             // --- 3. LEVEL 2 WESTERN PLAINS PROPS (SANDSTONE LEDGES, WINDMILL, TREES, FENCES, GRASS, HORSES) ---
             BuildLevel2PlainsProps(envRoot.transform, terrain, waypoints, playerRig.transform);
@@ -3847,21 +3870,24 @@ namespace Dustland.Editor
                 fwd.Normalize();
                 Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
 
-                // 4 distinct tactical ambush slots per wave along the ROAD SHOULDERS (never cluttering center trail!)
+                // 4 distinct tactical ambush slots per wave along the ROAD SHOULDERS (never inside canyon walls!)
                 // Random wave spawner picks 2 to 4 of these every run!
+                bool inCanyonWave = (wp.z >= 125f);
+                float baseLat = inCanyonWave ? 4.6f : 6.4f;
+                float farLat = inCanyonWave ? 4.2f : 5.6f;
                 (float fwdDist, float latDist, float peek, float delay, bool useE2)[] slots =
                 {
-                    (12.5f, -6.6f,  0.95f, 0.00f, (w % 2 == 0)),
-                    (13.8f,  6.8f, -0.95f, 0.35f, (w % 2 != 0)),
-                    (18.0f, -5.8f,  0.85f, 0.70f, true),
-                    (18.8f,  6.0f, -0.85f, 1.05f, false)
+                    (12.0f, -baseLat,  0.95f, 0.00f, (w % 2 == 0)),
+                    (13.2f,  baseLat, -0.95f, 0.35f, (w % 2 != 0)),
+                    (17.2f, -farLat,   0.85f, 0.70f, true),
+                    (18.0f,  farLat,  -0.85f, 1.05f, false)
                 };
 
+                // ONLY classic natural boulders for roadside cover (ZERO 4-column Sandstone2 on the road!)
                 string drRoot = ProjectRoot + "/Art/Props/DesertRocks";
                 (string obj, string alb, string mat, float sc)[] coverRockPool =
                 {
-                    (drRoot + "/Sandstone1/Sandstone1.obj", drRoot + "/Sandstone1/Sandstone1_Albedo.png", MaterialsDir + "/Mat_Sandstone1.mat", 2.8f),
-                    (drRoot + "/Sandstone2/Sandstone2.obj", drRoot + "/Sandstone2/Sandstone2_Albedo.png", MaterialsDir + "/Mat_Sandstone2.mat", 2.9f),
+                    (drRoot + "/Sandstone1/Sandstone1.obj", drRoot + "/Sandstone1/Sandstone1_Albedo.png", MaterialsDir + "/Mat_Sandstone1.mat", 2.6f),
                     (drRoot + "/DesertStone/DesertStone.obj", drRoot + "/DesertStone/DesertStone_Albedo.png", MaterialsDir + "/Mat_DesertStone.mat", 2.5f),
                     (drRoot + "/DesertStones/DesertStones.obj", drRoot + "/DesertStones/DesertStones_Albedo.png", MaterialsDir + "/Mat_DesertStones.mat", 2.7f)
                 };
@@ -3871,18 +3897,19 @@ namespace Dustland.Editor
                 {
                     var sl = slots[s];
                     float sideSign = Mathf.Sign(sl.latDist);
+                    float spawnOffset = inCanyonWave ? 3.2f : 6.0f;
                     Vector3 coverPos = wp + fwd * sl.fwdDist + right * sl.latDist;
-                    Vector3 flankPos = coverPos - right * (sideSign * 1.9f) + fwd * 0.8f;
-                    Vector3 behindPos = coverPos + right * (sideSign * 6.5f) + fwd * 2.2f;
-                    Vector3 alleyPos = coverPos + right * (sideSign * 3.0f) + fwd * 1.0f;
+                    Vector3 flankPos = coverPos - right * (sideSign * 1.6f) + fwd * 0.8f;
+                    Vector3 behindPos = coverPos + right * (sideSign * spawnOffset) + fwd * 2.0f;
+                    Vector3 alleyPos = coverPos + right * (sideSign * (spawnOffset * 0.5f)) + fwd * 1.0f;
 
-                    // Place varied real sandstone/desert rock cover ONLY on the shoulders (2 cover rocks per wave for natural look!)
+                    // Place varied classic natural desert boulders on the shoulders (sunk cleanly into ground)
                     if (s < 2)
                     {
                         var rk = coverRockPool[(w + s) % coverRockPool.Length];
                         Vector3 boulderPos = coverPos - fwd * 1.65f;
-                        GameObject rockCover = PlaceImportedProp(envRoot.transform, terrain, $"DesertCoverRock_W{w + 1}_{s + 1}", rk.obj, rk.alb, null, rk.mat, boulderPos.x, boulderPos.z, (w * 67f + s * 113f) % 360f, rk.sc, 0.08f);
-                        AddCoverCollider(rockCover, new Vector3(0.95f, 0.58f, 0.85f));
+                        GameObject rockCover = PlaceImportedProp(envRoot.transform, terrain, $"DesertCoverRock_W{w + 1}_{s + 1}", rk.obj, rk.alb, null, rk.mat, boulderPos.x, boulderPos.z, (w * 67f + s * 113f) % 360f, rk.sc, 0.22f);
+                        AddCoverCollider(rockCover, new Vector3(0.85f, 0.55f, 0.78f));
                     }
 
                     waveTargets[w][s] = SpawnOutlaw(
@@ -4124,6 +4151,8 @@ namespace Dustland.Editor
             AudioClip hurtSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_PlayerHurt.wav");
             AudioClip bodyFallSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_BodyFall.wav");
             AudioClip chewTobaccoSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_ChewTobacco.wav");
+            AudioClip tapSfxL2 = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_WantedTap.wav");
+            AudioClip wantedIntroMusicL2 = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Music/WantedIntro_7s.mp3");
             AudioClip lvl2Music = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Music/Dusty Trail Waltz_1.mp3");
 
             BossDuelConfigSO boss2DuelConfig = BuildBoss2DuelConfig(enemyShotSfx);
@@ -4161,6 +4190,25 @@ namespace Dustland.Editor
             gso.FindProperty("cameraTransform").objectReferenceValue = camGo.transform;
             gso.ApplyModifiedPropertiesWithoutUndo();
 
+            var wantedCtrlL2 = playerRig.AddComponent<WantedIntroController>();
+            SerializedObject wso2 = new SerializedObject(wantedCtrlL2);
+            wso2.FindProperty("playerRig").objectReferenceValue = playerRig.transform;
+            wso2.FindProperty("cameraTransform").objectReferenceValue = camGo.transform;
+            wso2.FindProperty("heroCharacterTransform").objectReferenceValue = heroIntroL2;
+            wso2.FindProperty("wantedPosterTransform").objectReferenceValue = posterTransformL2;
+            wso2.FindProperty("heroStartPosition").vector3Value = new Vector3(-2.3f, startGroundY, -10.5f);
+            wso2.FindProperty("heroEndPosition").vector3Value = new Vector3(-1.55f, startGroundY, -7.2f);
+            wso2.FindProperty("gameplayStartPosition").vector3Value = new Vector3(0f, startGroundY + 1.75f, -6.0f);
+            wso2.FindProperty("footstepClipA").objectReferenceValue = step1;
+            wso2.FindProperty("footstepClipB").objectReferenceValue = step2;
+            wso2.FindProperty("footstepVolume").floatValue = 0.015f;
+            wso2.FindProperty("wantedTapClip").objectReferenceValue = tapSfxL2;
+            wso2.FindProperty("wantedTapVolume").floatValue = 0.10f;
+            wso2.FindProperty("wantedIntroMusicClip").objectReferenceValue = wantedIntroMusicL2;
+            wso2.FindProperty("wantedIntroMusicVolume").floatValue = 0.78f;
+            wso2.FindProperty("level1MusicClip").objectReferenceValue = lvl2Music;
+            wso2.ApplyModifiedPropertiesWithoutUndo();
+
             var bossDuelCtrl = playerRig.AddComponent<BossDuelController>();
             SerializedObject bdso = new SerializedObject(bossDuelCtrl);
             bdso.FindProperty("duelConfig").objectReferenceValue = boss2DuelConfig;
@@ -4191,6 +4239,7 @@ namespace Dustland.Editor
             rso.FindProperty("randomizeWaveEnemyCount").boolValue = true;
             rso.FindProperty("minRandomEnemiesPerWave").intValue = 2;
             rso.FindProperty("maxRandomEnemiesPerWave").intValue = 4;
+            rso.FindProperty("wantedIntro").objectReferenceValue = wantedCtrlL2;
             rso.FindProperty("gyroAim").objectReferenceValue = gyroCtrl;
             rso.FindProperty("firstPersonColt").objectReferenceValue = coltCtrl;
             rso.FindProperty("playerHealth").objectReferenceValue = healthCtrl;
@@ -4427,29 +4476,34 @@ namespace Dustland.Editor
                 PlaceImportedProp(propsRoot.transform, terrain, $"Plains_DeadTree_{i + 1:00}", obj, alb, null, mat, ts.x, ts.z, ts.rot, ts.sc, 0.10f);
             }
 
-            // 3. Classic Natural Desert Rocks & Canyon Cliffs (varied angles/scales) + 1 single iconic SandstoneDesertRock monument!
+            // 3. Classic Natural Desert Rocks & Canyon Cliffs (sunk deep into slopes -> ZERO floating, clear of combat lane!)
+            //    4-column Sandstone2 & tall SandstoneDesertRock appear ONLY ONCE each as distant landmarks!
             string drRoot = ProjectRoot + "/Art/Props/DesertRocks";
             string cactusRoot = ProjectRoot + "/Art/Props/Cactus_1";
             (string obj, string alb, string mat, float minSc, float maxSc)[] classicCliffs =
             {
-                (drRoot + "/Sandstone1/Sandstone1.obj", drRoot + "/Sandstone1/Sandstone1_Albedo.png", MaterialsDir + "/Mat_Sandstone1.mat", 8.5f, 14.5f),
-                (drRoot + "/Sandstone2/Sandstone2.obj", drRoot + "/Sandstone2/Sandstone2_Albedo.png", MaterialsDir + "/Mat_Sandstone2.mat", 8.0f, 13.5f),
-                (drRoot + "/DesertStone/DesertStone.obj", drRoot + "/DesertStone/DesertStone_Albedo.png", MaterialsDir + "/Mat_DesertStone.mat", 7.5f, 12.0f)
+                (drRoot + "/Sandstone1/Sandstone1.obj", drRoot + "/Sandstone1/Sandstone1_Albedo.png", MaterialsDir + "/Mat_Sandstone1.mat", 9.0f, 14.5f),
+                (drRoot + "/DesertStone/DesertStone.obj", drRoot + "/DesertStone/DesertStone_Albedo.png", MaterialsDir + "/Mat_DesertStone.mat", 8.5f, 13.0f),
+                (drRoot + "/DesertStones/DesertStones.obj", drRoot + "/DesertStones/DesertStones_Albedo.png", MaterialsDir + "/Mat_DesertStones.mat", 8.0f, 12.5f)
             };
 
-            // Place the distinctive 4-pillar SandstoneDesertRock monument ONLY ONCE as a unique landmark overlooking the canyon entry!
-            GameObject uniqueMonument = PlaceImportedProp(
-                propsRoot.transform, terrain, "UniqueMonument_SandstoneColumns",
+            // Place the distinctive 4-column Sandstone2 ONLY ONCE far away on a distant left ridge!
+            PlaceImportedProp(
+                propsRoot.transform, terrain, "DistantLandmark_4Columns",
+                drRoot + "/Sandstone2/Sandstone2.obj",
+                drRoot + "/Sandstone2/Sandstone2_Albedo.png",
+                null, MaterialsDir + "/Mat_Sandstone2.mat",
+                -36.0f, 78.0f, 28f, 15.0f, 1.8f
+            );
+
+            // Place the tall SandstoneDesertRock spire ONLY ONCE far away on a distant right ridge!
+            PlaceImportedProp(
+                propsRoot.transform, terrain, "DistantLandmark_DesertSpire",
                 drRoot + "/SandstoneDesertRock/SandstoneDesertRock.obj",
                 drRoot + "/SandstoneDesertRock/SandstoneDesertRock_Albedo.png",
                 null, MaterialsDir + "/Mat_SandstoneDesertRock.mat",
-                22.0f, 102.0f, -32f, 16.5f, 0.35f
+                36.0f, 112.0f, -32f, 16.5f, 2.0f
             );
-            if (uniqueMonument != null)
-            {
-                var mc = uniqueMonument.AddComponent<BoxCollider>();
-                mc.size = new Vector3(0.75f, 0.85f, 0.75f);
-            }
 
             System.Random rng = new System.Random(1894);
             for (int w = 0; w < waypoints.Length; w++)
@@ -4459,26 +4513,27 @@ namespace Dustland.Editor
                 for (int side = -1; side <= 1; side += 2)
                 {
                     var oc = classicCliffs[(w * 2 + (side > 0 ? 1 : 0)) % classicCliffs.Length];
+                    // Keep canyon cliffs strictly outside the ±10m combat corridor so NO enemy ever clips into a cliff!
                     float distOut = inCanyon
-                        ? Mathf.Lerp(11.5f, 16.5f, (float)rng.NextDouble())
-                        : Mathf.Lerp(15.5f, 26.0f, (float)rng.NextDouble());
+                        ? Mathf.Lerp(19.0f, 23.5f, (float)rng.NextDouble())
+                        : Mathf.Lerp(18.0f, 28.0f, (float)rng.NextDouble());
                     float ox = wp.x + side * distOut;
-                    float oz = wp.z + Mathf.Lerp(-5f, 7f, (float)rng.NextDouble());
+                    float oz = wp.z + Mathf.Lerp(-4f, 6f, (float)rng.NextDouble());
                     float sc = inCanyon
-                        ? Mathf.Lerp(14.0f, 19.5f, (float)rng.NextDouble())
+                        ? Mathf.Lerp(14.5f, 18.5f, (float)rng.NextDouble())
                         : Mathf.Lerp(oc.minSc, oc.maxSc, (float)rng.NextDouble());
 
-                    GameObject cliff = PlaceImportedProp(propsRoot.transform, terrain, $"SandstoneCliff_{w}_{side}", oc.obj, oc.alb, null, oc.mat, ox, oz, (float)rng.NextDouble() * 360f, sc, 0.35f);
+                    // Sink 2.6m deep into sloped canyon hillsides so NO rock base ever floats above the slope!
+                    GameObject cliff = PlaceImportedProp(propsRoot.transform, terrain, $"SandstoneCliff_{w}_{side}", oc.obj, oc.alb, null, oc.mat, ox, oz, (float)rng.NextDouble() * 360f, sc, inCanyon ? 2.6f : 1.4f);
                     if (cliff != null)
                     {
-                        // Vary non-uniform proportions so classic rocks look naturally sculpted from every angle
                         cliff.transform.localScale = new Vector3(
                             sc * Mathf.Lerp(0.85f, 1.25f, (float)rng.NextDouble()),
-                            sc * Mathf.Lerp(0.80f, 1.35f, (float)rng.NextDouble()),
+                            sc * Mathf.Lerp(0.85f, 1.35f, (float)rng.NextDouble()),
                             sc * Mathf.Lerp(0.85f, 1.25f, (float)rng.NextDouble())
                         );
                         var cc = cliff.AddComponent<BoxCollider>();
-                        cc.size = new Vector3(0.75f, 0.80f, 0.75f);
+                        cc.size = new Vector3(0.55f, 0.72f, 0.55f);
                     }
                 }
 
@@ -4486,21 +4541,21 @@ namespace Dustland.Editor
                 if (!inCanyon)
                 {
                     float cSide = (w % 2 == 0) ? -1f : 1f;
-                    float cx = wp.x + cSide * Mathf.Lerp(9.5f, 16.5f, (float)rng.NextDouble());
+                    float cx = wp.x + cSide * Mathf.Lerp(10.5f, 17.5f, (float)rng.NextDouble());
                     float cz = wp.z + Mathf.Lerp(-4f, 6f, (float)rng.NextDouble());
-                    PlaceImportedProp(propsRoot.transform, terrain, $"PlainsCactus_{w:00}", cactusRoot + "/Cactus_1.obj", cactusRoot + "/Cactus_1_Albedo.png", null, MaterialsDir + "/Mat_Cactus_1.mat", cx, cz, (float)rng.NextDouble() * 360f, Mathf.Lerp(2.6f, 3.8f, (float)rng.NextDouble()), 0.06f);
+                    PlaceImportedProp(propsRoot.transform, terrain, $"PlainsCactus_{w:00}", cactusRoot + "/Cactus_1.obj", cactusRoot + "/Cactus_1_Albedo.png", null, MaterialsDir + "/Mat_Cactus_1.mat", cx, cz, (float)rng.NextDouble() * 360f, Mathf.Lerp(2.6f, 3.8f, (float)rng.NextDouble()), 0.12f);
                 }
             }
 
-            // Extra towering Canyon Walls framing the final Boss 2 Duel Gorge (z = 160..192) using classic Sandstone1/Sandstone2!
+            // Extra towering Canyon Walls framing the final Boss 2 Duel Gorge (sunk 2.8m into terrain, using classic Sandstone1!)
             Vector3 canyonEnd = waypoints[waypoints.Length - 1];
             for (int c = 0; c < 4; c++)
             {
-                float cz = canyonEnd.z + 8f + c * 11f;
+                float cz = canyonEnd.z + 10f + c * 11f;
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    var oc = classicCliffs[(c + (side > 0 ? 1 : 0)) % 2];
-                    PlaceImportedProp(propsRoot.transform, terrain, $"CanyonWall_{c}_{side}", oc.obj, oc.alb, null, oc.mat, canyonEnd.x + side * (12.5f + c * 0.8f), cz, (c * 83f + side * 47f), 17.5f, 0.45f);
+                    var oc = classicCliffs[0]; // Classic layered Sandstone1
+                    PlaceImportedProp(propsRoot.transform, terrain, $"CanyonWall_{c}_{side}", oc.obj, oc.alb, null, oc.mat, canyonEnd.x + side * (19.5f + c * 0.8f), cz, (c * 83f + side * 47f), 17.5f, 2.8f);
                 }
             }
 
@@ -4691,10 +4746,17 @@ namespace Dustland.Editor
             urpCam.renderPostProcessing = true;
             urpCam.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
 
+            Transform heroIntroL2 = SpawnHeroForIntro(envRoot.transform, terrain, new Vector3(-2.3f, 0f, -10.5f), "Hero_IntroCharacter_L2");
             Transform fallenHeroBody = SpawnHeroForIntro(envRoot.transform, terrain, new Vector3(0f, 0f, -18f), "Hero_FallenDeathBody");
             if (fallenHeroBody != null) fallenHeroBody.gameObject.SetActive(false);
 
             FirstPersonColtController coltCtrl = BuildFirstPersonColtRig(camGo.transform);
+
+            // 3D Wooden WANTED Board for Boss 2 (EL DIABLO — $1500) at the start of Level 2!
+            Transform posterTransformL2 = BuildWantedBoard(
+                envRoot.transform, terrain, new Vector3(-1.35f, 0f, -6.2f),
+                UiArtDir + "/Wanted_Boss2.png", MaterialsDir + "/Mat_WantedPoster_Boss2.mat", "WantedBoard_Boss2"
+            );
 
             // --- 3. FOREST TREES, PINES, STUMPS, GRASS, STONES & TRAPPER CABIN ---
             BuildLevel3ForestProps(envRoot.transform, terrain, waypoints);
