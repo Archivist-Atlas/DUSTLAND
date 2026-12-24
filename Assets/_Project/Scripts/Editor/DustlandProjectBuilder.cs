@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.6";
-            PlayerSettings.Android.bundleVersionCode = 7;
+            PlayerSettings.bundleVersion = "1.0.7";
+            PlayerSettings.Android.bundleVersionCode = 8;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -3104,8 +3104,8 @@ namespace Dustland.Editor
             cfg.readyDurationSeconds = 1.25f;
             cfg.steadyMinWaitSeconds = 0.25f;
             cfg.steadyMaxWaitSeconds = 3.6f;
-            cfg.minReactionMs = 420;
-            cfg.maxReactionMs = 520;
+            cfg.minReactionMs = 620;
+            cfg.maxReactionMs = 720;
             string duelMp3Path = ProjectRoot + "/Audio/Ambience/duel.mp3";
             AudioImporter duelImp = AssetImporter.GetAtPath(duelMp3Path) as AudioImporter;
             if (duelImp != null)
@@ -4357,7 +4357,7 @@ namespace Dustland.Editor
             const int hmRes = 257;
             const float sizeX = 320f;
             const float sizeZ = 340f;
-            const float maxHeight = 20f;
+            const float maxHeight = 46f;
             const float originX = -160f;
             const float originZ = -60f;
 
@@ -4374,7 +4374,7 @@ namespace Dustland.Editor
                     float nx = x / (float)(hmRes - 1);
                     float wx = originX + nx * sizeX;
 
-                    // Distance to the winding plains trail polyline
+                    // Distance to the winding plains & canyon corridor polyline (including canyon extension past Wave 9!)
                     float minDist = 999f;
                     Vector3 p = new Vector3(wx, 0f, wz);
                     for (int i = 0; i < trailWaypoints.Length - 1; i++)
@@ -4387,18 +4387,25 @@ namespace Dustland.Editor
                         float d = Vector3.Distance(p, a + ab * t);
                         if (d < minDist) minDist = d;
                     }
-                    // Also keep start entry lane smooth
-                    float dStart = Vector3.Distance(p, new Vector3(0f, 0f, Mathf.Clamp(wz, -10f, 12f)));
+                    float dStart = Vector3.Distance(p, new Vector3(0f, 0f, Mathf.Clamp(wz, -15f, 12f)));
                     if (dStart < minDist) minDist = dStart;
+                    Vector3 lastWp = trailWaypoints[trailWaypoints.Length - 1];
+                    float dCanyonDeep = Vector3.Distance(p, new Vector3(lastWp.x, 0f, Mathf.Clamp(wz, lastWp.z, 215f)));
+                    if (dCanyonDeep < minDist) minDist = dCanyonDeep;
 
-                    // Dramatic Red-Rock Canyon walls rising steeply on both sides at the end of Level 2 (z >= 125)!
-                    float canyonFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(120f, 148f, wz));
-                    float hillFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(7.2f, 36f, minDist));
-                    float canyonWallFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9.5f, 22f, minDist)) * canyonFactor;
+                    // Open Monument-Valley foothills early -> TRUE TOWERING 40m CANYON CORRIDOR between 2 mountains past z=108!
+                    float canyonFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(102f, 134f, wz));
+                    float plainsHill = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9.0f, 40f, minDist));
+                    float steepCanyonWall = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9.5f, 22.0f, minDist)) * canyonFactor;
+
                     float n1 = Mathf.PerlinNoise(wx * 0.018f + 11.4f, wz * 0.018f + 5.7f);
                     float n2 = Mathf.PerlinNoise(wx * 0.055f + 3.2f, wz * 0.055f + 17.9f);
-                    float trailGentleSlope = Mathf.Sin(wz * 0.028f) * 0.70f + 1.0f;
-                    float hillH = (n1 * 8.0f + n2 * 2.2f) * hillFactor + (11.5f + n2 * 4.5f) * canyonWallFactor;
+                    float trailGentleSlope = Mathf.Sin(wz * 0.024f) * 0.45f + 0.9f;
+
+                    // Stepped geological sandstone terraces on the towering canyon walls (34m-43m high!)
+                    float rawWallH = (32.0f + n1 * 9.5f + n2 * 3.0f) * steepCanyonWall;
+                    float steppedWallH = rawWallH - Mathf.Sin(rawWallH * 0.65f) * 0.95f * steepCanyonWall;
+                    float hillH = (n1 * 11.0f + n2 * 2.8f) * plainsHill * (1f - canyonFactor * 0.6f) + steppedWallH;
 
                     float hMeters = Mathf.Clamp(trailGentleSlope + hillH, 0.2f, maxHeight - 0.5f);
                     heights[y, x] = hMeters / maxHeight;
@@ -4406,22 +4413,22 @@ namespace Dustland.Editor
             }
             td.SetHeights(0, 0, heights);
 
-            // Real textured Western Plains TerrainLayers (golden prairie dirt + worn dusty wagon trail!)
-            TerrainLayer prairieLayer = CreateTerrainLayer(
-                EnvArtDir + "/Layer_PlainsEarth.terrainlayer",
-                TexturesDir + "/DesertSand_Albedo.png",
-                TexturesDir + "/DesertSand_Normal.png",
-                new Vector2(9f, 9f)
+            // Rich Red-Orange Navajo Sandstone Rock + Terracotta Canyon Dirt Trail (NO pale sand!)
+            TerrainLayer redRockLayer = CreateTerrainLayer(
+                EnvArtDir + "/Layer_CanyonRedRock.terrainlayer",
+                TexturesDir + "/CanyonRedRock_Albedo.png",
+                TexturesDir + "/WesternRock_Normal.png",
+                new Vector2(14f, 14f)
             );
-            TerrainLayer trailLayer = CreateTerrainLayer(
-                EnvArtDir + "/Layer_PlainsTrail.terrainlayer",
-                TexturesDir + "/DesertTrail_Albedo.png",
+            TerrainLayer redDirtLayer = CreateTerrainLayer(
+                EnvArtDir + "/Layer_CanyonRedDirt.terrainlayer",
+                TexturesDir + "/CanyonRedDirt_Albedo.png",
                 TexturesDir + "/DesertTrail_Normal.png",
                 new Vector2(11f, 11f)
             );
-            td.terrainLayers = new[] { prairieLayer, trailLayer };
+            td.terrainLayers = new[] { redRockLayer, redDirtLayer };
 
-            // Paint the 170m winding golden dirt road cleanly onto the terrain alphamap!
+            // Paint the 170m winding terracotta dirt floor vs towering red-orange sandstone mountain walls!
             const int alphaRes = 256;
             td.alphamapResolution = alphaRes;
             float[,,] splat = new float[alphaRes, alphaRes, 2];
@@ -4446,11 +4453,14 @@ namespace Dustland.Editor
                         float d = Vector3.Distance(p, a + ab * t);
                         if (d < minDist) minDist = d;
                     }
-                    float dStart = Vector3.Distance(p, new Vector3(0f, 0f, Mathf.Clamp(wz, -10f, 12f)));
+                    float dStart = Vector3.Distance(p, new Vector3(0f, 0f, Mathf.Clamp(wz, -15f, 12f)));
                     if (dStart < minDist) minDist = dStart;
+                    Vector3 lastWp = trailWaypoints[trailWaypoints.Length - 1];
+                    float dCanyonDeep = Vector3.Distance(p, new Vector3(lastWp.x, 0f, Mathf.Clamp(wz, lastWp.z, 215f)));
+                    if (dCanyonDeep < minDist) minDist = dCanyonDeep;
 
-                    float noiseEdge = (Mathf.PerlinNoise(wx * 0.12f + 2.3f, wz * 0.12f + 7.1f) - 0.5f) * 2.2f;
-                    float trailW = 1f - Mathf.SmoothStep(3.4f, 7.2f, minDist + noiseEdge);
+                    float noiseEdge = (Mathf.PerlinNoise(wx * 0.12f + 2.3f, wz * 0.12f + 7.1f) - 0.5f) * 2.4f;
+                    float trailW = 1f - Mathf.SmoothStep(4.5f, 9.2f, minDist + noiseEdge);
                     splat[y, x, 0] = 1f - trailW;
                     splat[y, x, 1] = trailW;
                 }
@@ -4540,56 +4550,38 @@ namespace Dustland.Editor
             );
 
             System.Random rng = new System.Random(1894);
+            // Place natural sandstone formations ONLY in the open plains (z < 105) where ground is gently sloped (ZERO floating in canyon!)
+            // Inside the canyon (z >= 105), the towering 40m sculpted red-orange sandstone mountain walls form a pure, seamless gorge!
             for (int w = 0; w < waypoints.Length; w++)
             {
                 Vector3 wp = waypoints[w];
-                bool inCanyon = (wp.z >= 125f);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    var oc = classicCliffs[(w * 2 + (side > 0 ? 1 : 0)) % classicCliffs.Length];
-                    // Keep canyon cliffs strictly outside the ±10m combat corridor so NO enemy ever clips into a cliff!
-                    float distOut = inCanyon
-                        ? Mathf.Lerp(19.0f, 23.5f, (float)rng.NextDouble())
-                        : Mathf.Lerp(18.0f, 28.0f, (float)rng.NextDouble());
-                    float ox = wp.x + side * distOut;
-                    float oz = wp.z + Mathf.Lerp(-4f, 6f, (float)rng.NextDouble());
-                    float sc = inCanyon
-                        ? Mathf.Lerp(14.5f, 18.5f, (float)rng.NextDouble())
-                        : Mathf.Lerp(oc.minSc, oc.maxSc, (float)rng.NextDouble());
-
-                    // Sink 2.6m deep into sloped canyon hillsides so NO rock base ever floats above the slope!
-                    GameObject cliff = PlaceImportedProp(propsRoot.transform, terrain, $"SandstoneCliff_{w}_{side}", oc.obj, oc.alb, null, oc.mat, ox, oz, (float)rng.NextDouble() * 360f, sc, inCanyon ? 2.6f : 1.4f);
-                    if (cliff != null)
-                    {
-                        cliff.transform.localScale = new Vector3(
-                            sc * Mathf.Lerp(0.85f, 1.25f, (float)rng.NextDouble()),
-                            sc * Mathf.Lerp(0.85f, 1.35f, (float)rng.NextDouble()),
-                            sc * Mathf.Lerp(0.85f, 1.25f, (float)rng.NextDouble())
-                        );
-                        var cc = cliff.AddComponent<BoxCollider>();
-                        cc.size = new Vector3(0.55f, 0.72f, 0.55f);
-                    }
-                }
-
-                // Scatter natural Saguaro Cacti along open desert shoulders (before the canyon)
+                bool inCanyon = (wp.z >= 105f);
                 if (!inCanyon)
                 {
-                    float cSide = (w % 2 == 0) ? -1f : 1f;
-                    float cx = wp.x + cSide * Mathf.Lerp(10.5f, 17.5f, (float)rng.NextDouble());
-                    float cz = wp.z + Mathf.Lerp(-4f, 6f, (float)rng.NextDouble());
-                    PlaceImportedProp(propsRoot.transform, terrain, $"PlainsCactus_{w:00}", cactusRoot + "/Cactus_1.obj", cactusRoot + "/Cactus_1_Albedo.png", null, MaterialsDir + "/Mat_Cactus_1.mat", cx, cz, (float)rng.NextDouble() * 360f, Mathf.Lerp(2.6f, 3.8f, (float)rng.NextDouble()), 0.12f);
-                }
-            }
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        var oc = classicCliffs[(w * 2 + (side > 0 ? 1 : 0)) % classicCliffs.Length];
+                        float distOut = Mathf.Lerp(17.5f, 26.0f, (float)rng.NextDouble());
+                        float ox = wp.x + side * distOut;
+                        float oz = wp.z + Mathf.Lerp(-4f, 6f, (float)rng.NextDouble());
+                        float sc = Mathf.Lerp(oc.minSc, oc.maxSc, (float)rng.NextDouble());
 
-            // Extra towering Canyon Walls framing the final Boss 2 Duel Gorge (sunk 2.8m into terrain, using classic Sandstone1!)
-            Vector3 canyonEnd = waypoints[waypoints.Length - 1];
-            for (int c = 0; c < 4; c++)
-            {
-                float cz = canyonEnd.z + 10f + c * 11f;
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    var oc = classicCliffs[0]; // Classic layered Sandstone1
-                    PlaceImportedProp(propsRoot.transform, terrain, $"CanyonWall_{c}_{side}", oc.obj, oc.alb, null, oc.mat, canyonEnd.x + side * (19.5f + c * 0.8f), cz, (c * 83f + side * 47f), 17.5f, 2.8f);
+                        GameObject cliff = PlaceImportedProp(propsRoot.transform, terrain, $"SandstoneCliff_{w}_{side}", oc.obj, oc.alb, null, oc.mat, ox, oz, (float)rng.NextDouble() * 360f, sc, 1.8f);
+                        if (cliff != null)
+                        {
+                            cliff.transform.localScale = new Vector3(
+                                sc * Mathf.Lerp(0.85f, 1.20f, (float)rng.NextDouble()),
+                                sc * Mathf.Lerp(0.85f, 1.25f, (float)rng.NextDouble()),
+                                sc * Mathf.Lerp(0.85f, 1.20f, (float)rng.NextDouble())
+                            );
+                        }
+                    }
+
+                    // Scatter natural Saguaro Cacti along open desert shoulders (before the canyon)
+                    float cSide = (w % 2 == 0) ? -1f : 1f;
+                    float cx = wp.x + cSide * Mathf.Lerp(9.5f, 15.0f, (float)rng.NextDouble());
+                    float cz = wp.z + Mathf.Lerp(-4f, 6f, (float)rng.NextDouble());
+                    PlaceImportedProp(propsRoot.transform, terrain, $"PlainsCactus_{w:00}", cactusRoot + "/Cactus_1.obj", cactusRoot + "/Cactus_1_Albedo.png", null, MaterialsDir + "/Mat_Cactus_1.mat", cx, cz, (float)rng.NextDouble() * 360f, Mathf.Lerp(2.6f, 3.8f, (float)rng.NextDouble()), 0.18f);
                 }
             }
 
@@ -4621,11 +4613,11 @@ namespace Dustland.Editor
             AddCoverCollider(PlaceImportedProp(propsRoot.transform, terrain, "Plains_Wagon_1", cRoot + "/Wagon/Wagon.obj", cRoot + "/Wagon/Wagon_Albedo.png", null, MaterialsDir + "/Mat_Wagon.mat", 14.5f, 86.0f, -38f, 4.6f, 0.06f), new Vector3(0.95f, 0.42f, 0.44f));
             AddCoverCollider(PlaceImportedProp(propsRoot.transform, terrain, "Plains_Wagon_2", cRoot + "/Wagon/Wagon.obj", cRoot + "/Wagon/Wagon_Albedo.png", null, MaterialsDir + "/Mat_Wagon.mat", -19.5f, 122.0f, 42f, 4.6f, 0.06f), new Vector3(0.95f, 0.42f, 0.44f));
 
-            PlaceImportedProp(propsRoot.transform, terrain, "Plains_OutlawCabin_1", bRoot + "/VieilleCabane/VieilleCabane.obj", bRoot + "/VieilleCabane/VieilleCabane_Albedo.png", null, MaterialsDir + "/Mat_VieilleCabane.mat", -26.5f, 114.0f, 75f, 12.2f, 0.12f, doubleSided: true);
-            PlaceImportedProp(propsRoot.transform, terrain, "Plains_OutlawCabin_2", bRoot + "/PetiteCabane/PetiteCabane.obj", bRoot + "/PetiteCabane/PetiteCabane_Albedo.png", null, MaterialsDir + "/Mat_PetiteCabane.mat", 18.0f, 158.0f, -125f, 11.8f, 0.12f, doubleSided: true);
+            // Keep Outlaw Cabin cleanly grounded on flat open ground BEFORE the steep canyon walls (NO floating cabin in canyon!)
+            PlaceImportedProp(propsRoot.transform, terrain, "Plains_OutlawCabin_1", bRoot + "/VieilleCabane/VieilleCabane.obj", bRoot + "/VieilleCabane/VieilleCabane_Albedo.png", null, MaterialsDir + "/Mat_VieilleCabane.mat", -12.5f, 94.0f, 78f, 11.2f, 0.55f, doubleSided: true);
 
-            PlaceImportedProp(propsRoot.transform, terrain, "Plains_Foin_1", tpRoot + "/Foin/Foin.obj", tpRoot + "/Foin/Foin_Albedo.png", null, MaterialsDir + "/Mat_Foin.mat", -18.5f, 116.5f, 22f, 2.3f, 0.04f);
-            PlaceImportedProp(propsRoot.transform, terrain, "Plains_Hitching_1", tpRoot + "/HitchingPost/HitchingPost.obj", tpRoot + "/HitchingPost/HitchingPost_Albedo.png", null, MaterialsDir + "/Mat_HitchingPost.mat", -17.0f, 112.0f, 75f, 2.65f, 0.04f);
+            PlaceImportedProp(propsRoot.transform, terrain, "Plains_Foin_1", tpRoot + "/Foin/Foin.obj", tpRoot + "/Foin/Foin_Albedo.png", null, MaterialsDir + "/Mat_Foin.mat", -8.8f, 96.5f, 22f, 2.2f, 0.12f);
+            PlaceImportedProp(propsRoot.transform, terrain, "Plains_Hitching_1", tpRoot + "/HitchingPost/HitchingPost.obj", tpRoot + "/HitchingPost/HitchingPost_Albedo.png", null, MaterialsDir + "/Mat_HitchingPost.mat", -8.2f, 92.0f, 75f, 2.65f, 0.10f);
 
             // 5. Dense Golden Prairie Grass & Dry Sagebrush lining the winding dirt track
             if (grassMesh != null && grassMat != null)
@@ -4790,8 +4782,8 @@ namespace Dustland.Editor
             cfg.readyDurationSeconds = 1.20f;
             cfg.steadyMinWaitSeconds = 0.25f;
             cfg.steadyMaxWaitSeconds = 3.6f;
-            cfg.minReactionMs = 340;
-            cfg.maxReactionMs = 430;
+            cfg.minReactionMs = 580;
+            cfg.maxReactionMs = 680;
             cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/Dusty Frontier Ambience.mp3");
             cfg.readyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelReady.wav");
             cfg.steadyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelSteady.wav");
@@ -5520,8 +5512,8 @@ namespace Dustland.Editor
             cfg.readyDurationSeconds = 1.15f;
             cfg.steadyMinWaitSeconds = 0.25f;
             cfg.steadyMaxWaitSeconds = 3.5f;
-            cfg.minReactionMs = 280;
-            cfg.maxReactionMs = 360;
+            cfg.minReactionMs = 520;
+            cfg.maxReactionMs = 620;
             cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/Dusty Frontier Ambience.mp3");
             cfg.readyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelReady.wav");
             cfg.steadyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelSteady.wav");

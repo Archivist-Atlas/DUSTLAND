@@ -16,8 +16,8 @@ MonoBehaviour:
   readyDurationSeconds: 1.15
   steadyMinWaitSeconds: 0.25
   steadyMaxWaitSeconds: 3.5
-  minReactionMs: 280
-  maxReactionMs: 360
+  minReactionMs: 520
+  maxReactionMs: 620
   duelAmbienceClip: {fileID: 8300000, guid: 58820169bf82c5c4d8a8ce5d5bf43dac, type: 3}
   readyCueClip: {fileID: 8300000, guid: e4d76b8c8f0a5e7448f8095b367a7d84, type: 3}
   steadyCueClip: {fileID: 8300000, guid: 325a493cd488bb44ea985422c13cdb2b, type: 3}
