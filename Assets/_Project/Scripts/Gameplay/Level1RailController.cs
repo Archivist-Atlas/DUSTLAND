@@ -90,6 +90,7 @@ namespace Dustland.Gameplay
         [SerializeField] private AudioClip enemyShotClip;
         [SerializeField] private AudioClip hitConfirmClip;
         [SerializeField] private AudioClip headshotClip;
+        [SerializeField] private AudioClip[] enemyHurtGruntClips;
 
         public bool IsMoving { get; private set; }
         public float NormalizedProgress { get; private set; }
@@ -579,6 +580,10 @@ namespace Dustland.Gameplay
                 _sfxSource.pitch = isHeadshot ? 1.12f : UnityEngine.Random.Range(0.95f, 1.08f);
                 _sfxSource.PlayOneShot(clip, isHeadshot ? 1.0f : 0.85f);
             }
+            if (enemyHurtGruntClips != null && enemyHurtGruntClips.Length > 0)
+            {
+                StartCoroutine(PlayEnemyGruntDelayedRoutine());
+            }
             if (hitMarkerObject != null)
             {
                 if (_hitMarkerRoutine != null) StopCoroutine(_hitMarkerRoutine);
@@ -588,6 +593,19 @@ namespace Dustland.Gameplay
             {
                 if (_headshotBannerRoutine != null) StopCoroutine(_headshotBannerRoutine);
                 _headshotBannerRoutine = StartCoroutine(HeadshotBannerRoutine());
+            }
+        }
+
+        private IEnumerator PlayEnemyGruntDelayedRoutine()
+        {
+            // Wait 65ms so the male pain grunt cuts cleanly right after the revolver gunshot crack!
+            yield return new WaitForSeconds(0.065f);
+            if (_sfxSource == null || enemyHurtGruntClips == null || enemyHurtGruntClips.Length == 0) yield break;
+            AudioClip grunt = enemyHurtGruntClips[UnityEngine.Random.Range(0, enemyHurtGruntClips.Length)];
+            if (grunt != null)
+            {
+                _sfxSource.pitch = UnityEngine.Random.Range(0.92f, 1.08f);
+                _sfxSource.PlayOneShot(grunt, 0.95f);
             }
         }
 

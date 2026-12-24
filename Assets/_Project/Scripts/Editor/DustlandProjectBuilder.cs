@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.0";
-            PlayerSettings.Android.bundleVersionCode = 1;
+            PlayerSettings.bundleVersion = "1.0.1";
+            PlayerSettings.Android.bundleVersionCode = 2;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -2858,6 +2858,16 @@ namespace Dustland.Editor
             rso.FindProperty("enemyShotClip").objectReferenceValue = enemyShotSfx;
             rso.FindProperty("hitConfirmClip").objectReferenceValue = hitSfx;
             rso.FindProperty("headshotClip").objectReferenceValue = headshotSfx;
+            SerializedProperty railGrunts = rso.FindProperty("enemyHurtGruntClips");
+            if (railGrunts != null)
+            {
+                railGrunts.arraySize = 4;
+                for (int g = 0; g < 4; g++)
+                {
+                    railGrunts.GetArrayElementAtIndex(g).objectReferenceValue =
+                        AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + $"/Audio/SFX/SFX_EnemyHurt_{g + 1}.wav");
+                }
+            }
 
             // Curved multi-waypoint Frontier Path: Main Street (+Z) -> gentle right turn toward Ranch, Sawmill & Railway!
             SerializedProperty wpProp = rso.FindProperty("railWaypoints");
@@ -4224,6 +4234,16 @@ namespace Dustland.Editor
             rso.FindProperty("enemyShotClip").objectReferenceValue = enemyShotSfx;
             rso.FindProperty("hitConfirmClip").objectReferenceValue = hitSfx;
             rso.FindProperty("headshotClip").objectReferenceValue = headshotSfx;
+            SerializedProperty railGrunts = rso.FindProperty("enemyHurtGruntClips");
+            if (railGrunts != null)
+            {
+                railGrunts.arraySize = 4;
+                for (int g = 0; g < 4; g++)
+                {
+                    railGrunts.GetArrayElementAtIndex(g).objectReferenceValue =
+                        AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + $"/Audio/SFX/SFX_EnemyHurt_{g + 1}.wav");
+                }
+            }
 
             SerializedProperty wpProp = rso.FindProperty("railWaypoints");
             wpProp.arraySize = waypoints.Length;
@@ -5072,6 +5092,16 @@ namespace Dustland.Editor
             rso.FindProperty("enemyShotClip").objectReferenceValue = enemyShotSfx;
             rso.FindProperty("hitConfirmClip").objectReferenceValue = hitSfx;
             rso.FindProperty("headshotClip").objectReferenceValue = headshotSfx;
+            SerializedProperty railGrunts = rso.FindProperty("enemyHurtGruntClips");
+            if (railGrunts != null)
+            {
+                railGrunts.arraySize = 4;
+                for (int g = 0; g < 4; g++)
+                {
+                    railGrunts.GetArrayElementAtIndex(g).objectReferenceValue =
+                        AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + $"/Audio/SFX/SFX_EnemyHurt_{g + 1}.wav");
+                }
+            }
 
             SerializedProperty wpProp = rso.FindProperty("railWaypoints");
             wpProp.arraySize = waypoints.Length;
