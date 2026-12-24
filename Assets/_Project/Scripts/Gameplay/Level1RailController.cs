@@ -506,8 +506,6 @@ namespace Dustland.Gameplay
                 onMidSleepRestore: () =>
                 {
                     playerHealth?.RestoreFullHealth();
-                    _chewTobaccoRemaining += 3;
-                    RefreshChewTobaccoUI();
                 },
                 onCampFinished: () =>
                 {

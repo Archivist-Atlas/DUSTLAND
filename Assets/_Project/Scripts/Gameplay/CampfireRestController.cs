@@ -161,7 +161,7 @@ namespace Dustland.Gameplay
             yield return new WaitForSeconds(0.95f);
 
             // --- PHASE 3: Golden Dawn Sunrise Wake-Up (2.4s) ---
-            ShowBanner("AUBE — VIE COMPLÈTE & +3 TABAC !", new Color(0.74f, 0.98f, 0.56f, 1f));
+            ShowBanner("AUBE — VIE COMPLÈTE (100%) !", new Color(0.74f, 0.98f, 0.56f, 1f));
             e = 0f;
             float dawnDur = 2.4f;
             while (e < dawnDur)
