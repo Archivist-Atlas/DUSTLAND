@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.7";
-            PlayerSettings.Android.bundleVersionCode = 8;
+            PlayerSettings.bundleVersion = "1.0.8";
+            PlayerSettings.Android.bundleVersionCode = 9;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -1283,7 +1283,7 @@ namespace Dustland.Editor
             return layer;
         }
 
-        private static void BuildWesternMountainRanges(Transform parent)
+        private static void BuildWesternMountainRanges(Transform parent, float zOffset = 0f)
         {
             var mountainsRoot = new GameObject("WesternMountainRanges");
             mountainsRoot.transform.SetParent(parent, false);
@@ -1322,7 +1322,7 @@ namespace Dustland.Editor
                 "Foothills_NearRight",
                 EnvArtDir + "/Mesh_FoothillsNearRight.asset",
                 width: 195f, depth: 80f, maxHeight: 38f,
-                pos: new Vector3(96f, -2.5f, 165f),
+                pos: new Vector3(96f, -2.5f, 165f + zOffset),
                 rotY: -14f, seed: 14.3f, mat: nearRockMat
             );
             CreateMountainRangeObject(
@@ -1330,7 +1330,7 @@ namespace Dustland.Editor
                 "Foothills_NearLeft",
                 EnvArtDir + "/Mesh_FoothillsNearLeft.asset",
                 width: 185f, depth: 75f, maxHeight: 30f,
-                pos: new Vector3(-115f, -2.5f, 175f),
+                pos: new Vector3(-115f, -2.5f, 175f + zOffset),
                 rotY: 14f, seed: 29.7f, mat: nearRockMat
             );
 
@@ -1340,7 +1340,7 @@ namespace Dustland.Editor
                 "SierraRange_MidBackdrop",
                 EnvArtDir + "/Mesh_SierraMid.asset",
                 width: 520f, depth: 125f, maxHeight: 62f,
-                pos: new Vector3(-8f, -3.5f, 265f),
+                pos: new Vector3(-8f, -3.5f, 265f + zOffset),
                 rotY: 0f, seed: 52.1f, mat: midRockMat
             );
 
@@ -1350,7 +1350,7 @@ namespace Dustland.Editor
                 "DistantPeaks_FarHorizon",
                 EnvArtDir + "/Mesh_PeaksFar.asset",
                 width: 680f, depth: 155f, maxHeight: 84f,
-                pos: new Vector3(26f, -5f, 365f),
+                pos: new Vector3(26f, -5f, 365f + zOffset),
                 rotY: 4f, seed: 88.6f, mat: farRockMat
             );
         }
@@ -3784,7 +3784,7 @@ namespace Dustland.Editor
 
             var envRoot = new GameObject("WesternPlainsEnvironment");
             Terrain terrain = BuildLevel2PlainsTerrain(envRoot.transform, waypoints);
-            BuildWesternMountainRanges(envRoot.transform);
+            BuildWesternMountainRanges(envRoot.transform, 155f);
             BuildVolumetricCloudLayers(envRoot.transform);
             BuildDesertDustParticles(envRoot.transform);
 
@@ -3864,7 +3864,7 @@ namespace Dustland.Editor
                 Vector3 wp = waypoints[w];
                 Vector3 fwd = (w + 1 < waypoints.Length)
                     ? (waypoints[w + 1] - wp).normalized
-                    : new Vector3(0.22f, 0f, 0.97f).normalized;
+                    : Vector3.forward;
                 fwd.y = 0f;
                 if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
                 fwd.Normalize();
@@ -3872,15 +3872,15 @@ namespace Dustland.Editor
 
                 // 4 distinct tactical ambush slots per wave along the ROAD SHOULDERS (never inside canyon walls!)
                 // Random wave spawner picks 2 to 4 of these every run!
-                bool inCanyonWave = (wp.z >= 125f);
-                float baseLat = inCanyonWave ? 4.6f : 6.4f;
-                float farLat = inCanyonWave ? 4.2f : 5.6f;
+                bool inCanyonWave = (wp.z >= 115f);
+                float baseLat = inCanyonWave ? 3.8f : 6.4f;
+                float farLat = inCanyonWave ? 3.2f : 5.6f;
                 (float fwdDist, float latDist, float peek, float delay, bool useE2)[] slots =
                 {
                     (12.0f, -baseLat,  0.95f, 0.00f, (w % 2 == 0)),
                     (13.2f,  baseLat, -0.95f, 0.35f, (w % 2 != 0)),
-                    (17.2f, -farLat,   0.85f, 0.70f, true),
-                    (18.0f,  farLat,  -0.85f, 1.05f, false)
+                    (16.8f, -farLat,   0.85f, 0.70f, true),
+                    (17.5f,  farLat,  -0.85f, 1.05f, false)
                 };
 
                 // ONLY classic natural boulders for roadside cover (ZERO 4-column Sandstone2 on the road!)
@@ -3897,7 +3897,7 @@ namespace Dustland.Editor
                 {
                     var sl = slots[s];
                     float sideSign = Mathf.Sign(sl.latDist);
-                    float spawnOffset = inCanyonWave ? 3.2f : 6.0f;
+                    float spawnOffset = inCanyonWave ? 2.0f : 6.0f;
                     Vector3 coverPos = wp + fwd * sl.fwdDist + right * sl.latDist;
                     Vector3 flankPos = coverPos - right * (sideSign * 1.6f) + fwd * 0.8f;
                     Vector3 behindPos = coverPos + right * (sideSign * spawnOffset) + fwd * 2.0f;
@@ -4096,36 +4096,6 @@ namespace Dustland.Editor
             badgeRt.anchoredPosition = new Vector2(-12, 8);
             badgeRt.sizeDelta = new Vector2(76, 40);
 
-            // Bottom-left Campfire Rest Button (available between waves! Restores 100% HP & +3 Chewing Tobacco!)
-            GameObject campBtn = CreateWesternButton(hudRoot.transform, "Btn_CampfireRest", "", "CAMP (2)", font, btnNorm, btnHover, new Vector2(148, 72), 22);
-            ForceSingleLineButtonLabel(campBtn, 16, 22);
-            var campBtnRt = campBtn.GetComponent<RectTransform>();
-            campBtnRt.anchorMin = new Vector2(0, 0);
-            campBtnRt.anchorMax = new Vector2(0, 0);
-            campBtnRt.pivot = new Vector2(0, 0);
-            campBtnRt.anchoredPosition = new Vector2(36, 298);
-            TMP_Text campBtnLabel = campBtn.GetComponentInChildren<TMP_Text>();
-            if (campBtnLabel != null) campBtnLabel.color = new Color(1.0f, 0.80f, 0.42f, 1f);
-
-            // Sleep Fade Overlay + Camp Banner directly under Level2HudCanvas
-            var sleepFadeGo = new GameObject("SleepFadeOverlay");
-            sleepFadeGo.transform.SetParent(hudCanvas.transform, false);
-            var sleepFadeImg = sleepFadeGo.AddComponent<Image>();
-            sleepFadeImg.color = new Color(0.02f, 0.02f, 0.05f, 0f);
-            sleepFadeImg.raycastTarget = false;
-            StretchFull(sleepFadeImg.rectTransform);
-            sleepFadeGo.SetActive(false);
-
-            TMP_Text campBannerTxt = CreateText(hudCanvas.transform, "CampBannerText", "CAMPEMENT — LA NUIT TOMBE...", font, 44, new Color(1.0f, 0.80f, 0.42f, 1f), TextAlignmentOptions.Center);
-            AnchorTopCenter(campBannerTxt.rectTransform, 0, -90, 920, 68);
-            campBannerTxt.gameObject.SetActive(false);
-
-            // Build reusable 3D CampSite (Tent + Campfire + animated Flames + rising Smoke + warm flickering PointLight!)
-            CampfireRestController campRestCtrl = BuildLevel2CampSiteController(
-                envRoot.transform, playerRig, camGo.transform, terrain, sun,
-                sleepFadeImg, campBannerTxt
-            );
-
             GameObject reloadBtn = CreateWesternButton(hudRoot.transform, "Btn_Reload", "btn_reload", "RECHARGER", font, btnNorm, btnHover, new Vector2(236, 74), 24);
             var relRt = reloadBtn.GetComponent<RectTransform>();
             relRt.anchorMin = new Vector2(1, 0);
@@ -4275,10 +4245,6 @@ namespace Dustland.Editor
             rso.FindProperty("playerHealth").objectReferenceValue = healthCtrl;
             rso.FindProperty("deathSequence").objectReferenceValue = deathSeq;
             rso.FindProperty("bossDuelController").objectReferenceValue = bossDuelCtrl;
-            rso.FindProperty("campfireRest").objectReferenceValue = campRestCtrl;
-            rso.FindProperty("campButton").objectReferenceValue = campBtn.GetComponent<Button>();
-            rso.FindProperty("campButtonLabel").objectReferenceValue = campBtnLabel;
-            rso.FindProperty("campMaxUses").intValue = 2;
             rso.FindProperty("levelBossTarget").objectReferenceValue = level2Boss;
             rso.FindProperty("bossDuelStandPosition").vector3Value = boss2Stand;
             rso.FindProperty("playerRig").objectReferenceValue = playerRig.transform;
@@ -4396,7 +4362,7 @@ namespace Dustland.Editor
                     // Open Monument-Valley foothills early -> TRUE TOWERING 40m CANYON CORRIDOR between 2 mountains past z=108!
                     float canyonFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(102f, 134f, wz));
                     float plainsHill = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9.0f, 40f, minDist));
-                    float steepCanyonWall = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9.5f, 22.0f, minDist)) * canyonFactor;
+                    float steepCanyonWall = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10.5f, 23.5f, minDist)) * canyonFactor;
 
                     float n1 = Mathf.PerlinNoise(wx * 0.018f + 11.4f, wz * 0.018f + 5.7f);
                     float n2 = Mathf.PerlinNoise(wx * 0.055f + 3.2f, wz * 0.055f + 17.9f);
@@ -4497,19 +4463,16 @@ namespace Dustland.Editor
 
             // 1. Iconic Hillside Windmill on the left ridge overlooking the opening plains trail (just like reference image!)
             PlaceImportedProp(propsRoot.transform, terrain, "Plains_Windmill_Ridge1", tpRoot + "/Eolienne/Eolienne.obj", tpRoot + "/Eolienne/Eolienne_Albedo.png", null, MaterialsDir + "/Mat_Eolienne.mat", -22.5f, 22.0f, 34f, 17.5f, 0.10f);
-            PlaceImportedProp(propsRoot.transform, terrain, "Plains_Windmill_Ridge2", tpRoot + "/Eolienne/Eolienne.obj", tpRoot + "/Eolienne/Eolienne_Albedo.png", null, MaterialsDir + "/Mat_Eolienne.mat", 26.0f, 108.0f, -45f, 17.0f, 0.10f);
+            PlaceImportedProp(propsRoot.transform, terrain, "Plains_Windmill_Ridge2", tpRoot + "/Eolienne/Eolienne.obj", tpRoot + "/Eolienne/Eolienne_Albedo.png", null, MaterialsDir + "/Mat_Eolienne.mat", 22.0f, 68.0f, -45f, 17.0f, 0.10f);
 
-            // 2. Gnarled Dead Trees framing & arching beside the winding prairie road
+            // 2. Gnarled Dead Trees framing & arching beside the OPEN prairie road ONLY (ZERO trees up on canyon cliffs!)
             (float x, float z, float rot, float sc, bool type1)[] treeSpots =
             {
                 ( 11.2f,  15.5f,  25f, 7.6f, true),
                 (-14.5f,  34.0f, -62f, 8.2f, false),
                 ( 14.0f,  52.0f, 118f, 7.8f, true),
                 ( 21.5f,  72.0f, -35f, 8.4f, false),
-                (-12.5f,  92.0f,  48f, 7.4f, true),
-                (-23.0f, 118.0f, 145f, 8.0f, false),
-                (  6.5f, 138.0f, -80f, 7.8f, true),
-                (-16.5f, 156.0f,  15f, 8.2f, false)
+                (-12.5f,  92.0f,  48f, 7.4f, true)
             };
             for (int i = 0; i < treeSpots.Length; i++)
             {
@@ -4611,7 +4574,7 @@ namespace Dustland.Editor
             PlaceImportedProp(propsRoot.transform, terrain, "Plains_Fence_3", cRoot + "/Fence/Fence.obj", cRoot + "/Fence/Fence_Albedo.png", null, MaterialsDir + "/Mat_Fence.mat", 6.5f, 146.0f, -72f, 4.8f, 0.04f);
 
             AddCoverCollider(PlaceImportedProp(propsRoot.transform, terrain, "Plains_Wagon_1", cRoot + "/Wagon/Wagon.obj", cRoot + "/Wagon/Wagon_Albedo.png", null, MaterialsDir + "/Mat_Wagon.mat", 14.5f, 86.0f, -38f, 4.6f, 0.06f), new Vector3(0.95f, 0.42f, 0.44f));
-            AddCoverCollider(PlaceImportedProp(propsRoot.transform, terrain, "Plains_Wagon_2", cRoot + "/Wagon/Wagon.obj", cRoot + "/Wagon/Wagon_Albedo.png", null, MaterialsDir + "/Mat_Wagon.mat", -19.5f, 122.0f, 42f, 4.6f, 0.06f), new Vector3(0.95f, 0.42f, 0.44f));
+            AddCoverCollider(PlaceImportedProp(propsRoot.transform, terrain, "Plains_Wagon_2", cRoot + "/Wagon/Wagon.obj", cRoot + "/Wagon/Wagon_Albedo.png", null, MaterialsDir + "/Mat_Wagon.mat", -10.5f, 102.0f, 42f, 4.6f, 0.06f), new Vector3(0.95f, 0.42f, 0.44f));
 
             // Keep Outlaw Cabin cleanly grounded on flat open ground BEFORE the steep canyon walls (NO floating cabin in canyon!)
             PlaceImportedProp(propsRoot.transform, terrain, "Plains_OutlawCabin_1", bRoot + "/VieilleCabane/VieilleCabane.obj", bRoot + "/VieilleCabane/VieilleCabane_Albedo.png", null, MaterialsDir + "/Mat_VieilleCabane.mat", -12.5f, 94.0f, 78f, 11.2f, 0.55f, doubleSided: true);
@@ -4628,7 +4591,8 @@ namespace Dustland.Editor
                     float u = (float)rng.NextDouble();
                     Vector3 center = Vector3.Lerp(waypoints[seg], waypoints[seg + 1], u);
                     float side = (i % 2 == 0) ? -1f : 1f;
-                    float lat = side * Mathf.Lerp(4.2f, 20.0f, (float)rng.NextDouble());
+                    float maxLat = (center.z >= 102f) ? 7.8f : 20.0f;
+                    float lat = side * Mathf.Lerp(4.2f, maxLat, (float)rng.NextDouble());
                     Vector3 gp = new Vector3(center.x + lat, 0f, center.z + Mathf.Lerp(-3f, 3f, (float)rng.NextDouble()));
                     gp.y = terrain.SampleHeight(gp) + terrain.transform.position.y - 0.05f;
 
@@ -4663,7 +4627,7 @@ namespace Dustland.Editor
             );
         }
 
-        private static CampfireRestController BuildLevel2CampSiteController(
+        private static CampfireRestController BuildCampSiteController(
             Transform envRoot, GameObject playerRig, Transform camTransform, Terrain terrain, Light sunLight,
             Image sleepFadeImg, TMP_Text campBannerTxt)
         {
@@ -4857,7 +4821,7 @@ namespace Dustland.Editor
 
             var envRoot = new GameObject("WesternForestEnvironment");
             Terrain terrain = BuildLevel3ForestTerrain(envRoot.transform, waypoints);
-            BuildWesternMountainRanges(envRoot.transform);
+            BuildWesternMountainRanges(envRoot.transform, 220f);
             BuildVolumetricCloudLayers(envRoot.transform);
 
             // --- 2. PLAYER RIG ---
@@ -5135,6 +5099,34 @@ namespace Dustland.Editor
             badgeRt.anchoredPosition = new Vector2(-12, 8);
             badgeRt.sizeDelta = new Vector2(76, 40);
 
+            // Bottom-left Campfire Rest Button for Level 3 (available between waves! Restores 100% HP & +3 Chewing Tobacco!)
+            GameObject campBtnL3 = CreateWesternButton(hudRoot.transform, "Btn_CampfireRest", "", "CAMP (2)", font, btnNorm, btnHover, new Vector2(148, 72), 22);
+            ForceSingleLineButtonLabel(campBtnL3, 16, 22);
+            var campBtnRtL3 = campBtnL3.GetComponent<RectTransform>();
+            campBtnRtL3.anchorMin = new Vector2(0, 0);
+            campBtnRtL3.anchorMax = new Vector2(0, 0);
+            campBtnRtL3.pivot = new Vector2(0, 0);
+            campBtnRtL3.anchoredPosition = new Vector2(36, 298);
+            TMP_Text campBtnLabelL3 = campBtnL3.GetComponentInChildren<TMP_Text>();
+            if (campBtnLabelL3 != null) campBtnLabelL3.color = new Color(1.0f, 0.80f, 0.42f, 1f);
+
+            var sleepFadeGoL3 = new GameObject("SleepFadeOverlay");
+            sleepFadeGoL3.transform.SetParent(hudCanvas.transform, false);
+            var sleepFadeImgL3 = sleepFadeGoL3.AddComponent<Image>();
+            sleepFadeImgL3.color = new Color(0.02f, 0.02f, 0.05f, 0f);
+            sleepFadeImgL3.raycastTarget = false;
+            StretchFull(sleepFadeImgL3.rectTransform);
+            sleepFadeGoL3.SetActive(false);
+
+            TMP_Text campBannerTxtL3 = CreateText(hudCanvas.transform, "CampBannerText", "CAMPEMENT — LA NUIT TOMBE...", font, 44, new Color(1.0f, 0.80f, 0.42f, 1f), TextAlignmentOptions.Center);
+            AnchorTopCenter(campBannerTxtL3.rectTransform, 0, -90, 920, 68);
+            campBannerTxtL3.gameObject.SetActive(false);
+
+            CampfireRestController campRestCtrlL3 = BuildCampSiteController(
+                envRoot.transform, playerRig, camGo.transform, terrain, sun,
+                sleepFadeImgL3, campBannerTxtL3
+            );
+
             GameObject reloadBtn = CreateWesternButton(hudRoot.transform, "Btn_Reload", "btn_reload", "RECHARGER", font, btnNorm, btnHover, new Vector2(236, 74), 24);
             var relRt = reloadBtn.GetComponent<RectTransform>();
             relRt.anchorMin = new Vector2(1, 0);
@@ -5249,6 +5241,10 @@ namespace Dustland.Editor
             rso.FindProperty("playerHealth").objectReferenceValue = healthCtrl;
             rso.FindProperty("deathSequence").objectReferenceValue = deathSeq;
             rso.FindProperty("bossDuelController").objectReferenceValue = bossDuelCtrl;
+            rso.FindProperty("campfireRest").objectReferenceValue = campRestCtrlL3;
+            rso.FindProperty("campButton").objectReferenceValue = campBtnL3.GetComponent<Button>();
+            rso.FindProperty("campButtonLabel").objectReferenceValue = campBtnLabelL3;
+            rso.FindProperty("campMaxUses").intValue = 2;
             rso.FindProperty("levelBossTarget").objectReferenceValue = level3Boss;
             rso.FindProperty("bossDuelStandPosition").vector3Value = boss3Stand;
             rso.FindProperty("playerRig").objectReferenceValue = playerRig.transform;
