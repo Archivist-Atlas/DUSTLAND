@@ -150,8 +150,8 @@ namespace Dustland.Gameplay
             {
                 if (bulletInsertClip != null && _weaponAudio != null)
                 {
-                    _weaponAudio.pitch = 0.86f + 0.02f * i;
-                    _weaponAudio.PlayOneShot(bulletInsertClip, 0.27f);
+                    _weaponAudio.pitch = 0.92f + 0.02f * i;
+                    _weaponAudio.PlayOneShot(bulletInsertClip, 0.55f);
                 }
                 else if (i == 0 && _weaponAudio != null)
                 {
