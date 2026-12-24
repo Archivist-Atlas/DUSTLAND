@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.15";
-            PlayerSettings.Android.bundleVersionCode = 16;
+            PlayerSettings.bundleVersion = "1.0.16";
+            PlayerSettings.Android.bundleVersionCode = 17;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -304,6 +304,7 @@ namespace Dustland.Editor
             {
                 ProjectRoot + "/Audio/Music/Dust and Steel.mp3",
                 ProjectRoot + "/Audio/Music/Dusty Trail Waltz_1.mp3",
+                ProjectRoot + "/Audio/Music/level_3.mp3",
                 ProjectRoot + "/Audio/Ambience/Dusty Frontier Ambience.mp3"
             };
             foreach (string mp in musicPaths)
@@ -2150,7 +2151,7 @@ namespace Dustland.Editor
             updBtnRt.pivot = new Vector2(1, 1);
             updBtnRt.anchoredPosition = new Vector2(-42, -28);
 
-            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.15", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
+            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.16", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
             versionStatusTxt.fontStyle = FontStyles.Bold;
             var verRt = versionStatusTxt.rectTransform;
             verRt.anchorMin = new Vector2(1, 1);
@@ -5291,7 +5292,7 @@ namespace Dustland.Editor
             AudioClip chewTobaccoSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_ChewTobacco.wav");
             AudioClip tapSfxL3 = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_WantedTap.wav");
             AudioClip wantedIntroMusicL3 = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Music/WantedIntro_7s.mp3");
-            AudioClip lvl3Music = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Music/Dusty Trail Waltz_1.mp3");
+            AudioClip lvl3Music = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Music/level_3.mp3");
 
             BossDuelConfigSO boss3DuelConfig = BuildBoss3DuelConfig(enemyShotSfx);
 
