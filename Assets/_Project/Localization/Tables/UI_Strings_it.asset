@@ -136,6 +136,26 @@ MonoBehaviour:
     m_Localized: I fuorilegge hanno avuto la meglio questa volta.
     m_Metadata:
       m_Items: []
+  - m_Id: 810874493964288
+    m_Localized: COME GIOCARE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101632
+    m_Localized: COME GIOCARE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101633
+    m_Localized: "<b>1. MOVIMENTO AUTOMATICO & COMBATTIMENTO</b>\nIl tuo cowboy avanza
+      da solo e si ferma automaticamente a ogni ondata di nemici. Muovi il telefono
+      (giroscopio 180\xB0) per mirare, elimina tutti i fuorilegge (colpo alla testa
+      = eliminazione immediata) e ricarica il Colt.\nUsa il tabacco da masticare
+      (+30 PS) o l'accampamento tra due ondate (dal Livello 3, 100% PS).\n\n<b>2.
+      DUELLO BOSS \u2014 READY \u2022 STEADY \u2022 GO</b>\nDavanti al boss l'arma
+      viene riposta per il duello.\n\u2022 <b>READY / STEADY</b>: NON sparare! Sparare
+      in anticipo significa sconfitta immediata.\n\u2022 <b>GO!</b>: Estrai e spara
+      prima del boss \u2014 un solo proiettile decide il vincitore!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

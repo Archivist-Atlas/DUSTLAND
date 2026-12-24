@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.18";
-            PlayerSettings.Android.bundleVersionCode = 19;
+            PlayerSettings.bundleVersion = "1.0.0";
+            PlayerSettings.Android.bundleVersionCode = 20;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -652,6 +652,33 @@ namespace Dustland.Editor
                     "RIPRENDI DA UN LIVELLO",
                     "REANUDAR EN UN NIVEL",
                     "RETOMAR EM UM NÍVEL"
+                },
+                ["menu_howto"] = new[]
+                {
+                    "HOW TO PLAY",
+                    "COMMENT JOUER",
+                    "ANLEITUNG",
+                    "COME GIOCARE",
+                    "CÓMO JUGAR",
+                    "COMO JOGAR"
+                },
+                ["howto_title"] = new[]
+                {
+                    "HOW TO PLAY",
+                    "COMMENT JOUER",
+                    "SPIELANLEITUNG",
+                    "COME GIOCARE",
+                    "CÓMO JUGAR",
+                    "COMO JOGAR"
+                },
+                ["howto_body"] = new[]
+                {
+                    "<b>1. AUTO MOVEMENT & COMBAT</b>\nYour cowboy moves forward automatically and stops at each enemy wave. Move your phone (180° gyroscope) to aim, shoot all outlaws (headshots kill instantly), and reload your Colt.\nUse chewing tobacco (+30 HP) or set up camp between waves (Level 3+, 100% HP).\n\n<b>2. BOSS DUEL — READY • STEADY • GO</b>\nWhen the boss arrives, your gun is holstered for a Western duel.\n• <b>READY / STEADY</b>: DO NOT shoot! Firing early means instant defeat.\n• <b>GO!</b>: Draw and shoot before the boss — one single bullet wins the duel!",
+                    "<b>1. DÉPLACEMENT AUTOMATIQUE & COMBAT</b>\nVotre personnage avance tout seul et s'arrête automatiquement devant chaque vague d'ennemis. Bougez votre téléphone (gyroscope 180°) pour viser, éliminez tous les hors-la-loi (tir en tête = élimination directe) et rechargez votre Colt.\nUtilisez le tabac à chiquer (+30 PV) ou installez le campement entre deux vagues (dès le Niveau 3, 100 % PV).\n\n<b>2. DUEL DE BOSS — READY • STEADY • GO</b>\nArrivé face au boss, votre arme est rangée pour un vrai duel Western.\n• <b>READY / STEADY</b> : interdiction de tirer ! Un tir anticipé entraîne la défaite immédiate.\n• <b>GO !</b> : dégainez et tirez avant le boss — une seule balle décide du vainqueur !",
+                    "<b>1. AUTOMATISCHE BEWEGUNG & KAMPF</b>\nDein Cowboy bewegt sich automatisch vorwärts und hält bei jeder Gegnerwelle an. Ziele mit dem 180°-Gyroskop, besiege alle Banditen (Kopfschuss = sofortiger Treffer) und lade deinen Colt nach.\nNutze Kautabak (+30 TP) oder das Lager zwischen den Wellen (ab Level 3, 100 % TP).\n\n<b>2. BOSS-DUELL — READY • STEADY • GO</b>\nBeim Boss wird deine Waffe für das Duell geholstert.\n• <b>READY / STEADY</b>: NICHT schießen! Zu frühes Schießen bedeutet sofortige Niederlage.\n• <b>GO!</b>: Ziehe und schieße schneller als der Boss — eine einzige Kugel entscheidet!",
+                    "<b>1. MOVIMENTO AUTOMATICO & COMBATTIMENTO</b>\nIl tuo cowboy avanza da solo e si ferma automaticamente a ogni ondata di nemici. Muovi il telefono (giroscopio 180°) per mirare, elimina tutti i fuorilegge (colpo alla testa = eliminazione immediata) e ricarica il Colt.\nUsa il tabacco da masticare (+30 PS) o l'accampamento tra due ondate (dal Livello 3, 100% PS).\n\n<b>2. DUELLO BOSS — READY • STEADY • GO</b>\nDavanti al boss l'arma viene riposta per il duello.\n• <b>READY / STEADY</b>: NON sparare! Sparare in anticipo significa sconfitta immediata.\n• <b>GO!</b>: Estrai e spara prima del boss — un solo proiettile decide il vincitore!",
+                    "<b>1. MOVIMIENTO AUTOMÁTICO Y COMBATE</b>\nTu personaje avanza solo y se detiene automáticamente ante cada oleada de enemigos. Mueve tu teléfono (giroscopio 180°) para apuntar, elimina a todos los forajidos (disparo a la cabeza = baja instantánea) y recarga tu Colt.\nUsa el tabaco de mascar (+30 PV) o acampa entre oleadas (desde el Nivel 3, 100% PV).\n\n<b>2. DUELO DE JEFE — READY • STEADY • GO</b>\nAl llegar al jefe, tu arma se guarda para un duelo del Oeste.\n• <b>READY / STEADY</b>: ¡PROHIBIDO disparar! Disparar antes significa derrota inmediata.\n• <b>GO!</b>: Desenfunda y dispara antes que el jefe — ¡una sola bala decide el ganador!",
+                    "<b>1. MOVIMENTO AUTOMÁTICO E COMBATE</b>\nSeu cowboy avança sozinho e para automaticamente a cada onda de inimigos. Mova o celular (giroscópio 180°) para mirar, elimine todos os bandidos (tiro na cabeça = eliminação imediata) e recarregue seu Colt.\nUse tabaco de mascar (+30 PV) ou monte acampamento entre ondas (a partir do Nível 3, 100% PV).\n\n<b>2. DUELO DE CHEFE — READY • STEADY • GO</b>\nAo chegar no chefe, sua arma é guardada para o duelo.\n• <b>READY / STEADY</b>: NÃO atire! Atirar antes causa derrota imediata.\n• <b>GO!</b>: Saque e atire antes do chefe — uma única bala decide o vencedor!"
                 },
                 ["menu_credits"] = new[]
                 {
@@ -2052,21 +2079,24 @@ namespace Dustland.Editor
             colRt.anchorMin = new Vector2(0f, 0f);
             colRt.anchorMax = new Vector2(0f, 0f);
             colRt.pivot = new Vector2(0f, 0f);
-            colRt.anchoredPosition = new Vector2(68f, 92f);
-            colRt.sizeDelta = new Vector2(580f, 440f);
+            colRt.anchoredPosition = new Vector2(68f, 52f);
+            colRt.sizeDelta = new Vector2(580f, 470f);
 
-            // 4 Primary Western Menu Buttons (large, crisp & mobile-friendly)
-            GameObject btnStart = CreateWesternButton(leftCol.transform, "Btn_StartGame", "menu_start", "DÉMARRER UNE PARTIE", font, btnNorm, btnHover, new Vector2(570, 92), 33);
+            // 5 Primary Western Menu Buttons (large, crisp & mobile-friendly)
+            GameObject btnStart = CreateWesternButton(leftCol.transform, "Btn_StartGame", "menu_start", "DÉMARRER UNE PARTIE", font, btnNorm, btnHover, new Vector2(570, 82), 30);
             PositionTopLeft(btnStart.GetComponent<RectTransform>(), 0, 0);
 
-            GameObject btnResume = CreateWesternButton(leftCol.transform, "Btn_ResumeLevel", "menu_resume", "REPRENDRE À UN NIVEAU", font, btnNorm, btnHover, new Vector2(570, 92), 33);
-            PositionTopLeft(btnResume.GetComponent<RectTransform>(), 0, -110);
+            GameObject btnResume = CreateWesternButton(leftCol.transform, "Btn_ResumeLevel", "menu_resume", "REPRENDRE À UN NIVEAU", font, btnNorm, btnHover, new Vector2(570, 82), 30);
+            PositionTopLeft(btnResume.GetComponent<RectTransform>(), 0, -96);
 
-            GameObject btnCredits = CreateWesternButton(leftCol.transform, "Btn_Credits", "menu_credits", "CRÉDITS", font, btnNorm, btnHover, new Vector2(570, 92), 33);
-            PositionTopLeft(btnCredits.GetComponent<RectTransform>(), 0, -220);
+            GameObject btnHowToPlay = CreateWesternButton(leftCol.transform, "Btn_HowToPlay", "menu_howto", "COMMENT JOUER", font, btnNorm, btnHover, new Vector2(570, 82), 30);
+            PositionTopLeft(btnHowToPlay.GetComponent<RectTransform>(), 0, -192);
 
-            GameObject btnQuit = CreateWesternButton(leftCol.transform, "Btn_Quit", "menu_quit", "QUITTER", font, btnNorm, btnHover, new Vector2(570, 92), 33);
-            PositionTopLeft(btnQuit.GetComponent<RectTransform>(), 0, -330);
+            GameObject btnCredits = CreateWesternButton(leftCol.transform, "Btn_Credits", "menu_credits", "CRÉDITS", font, btnNorm, btnHover, new Vector2(570, 82), 30);
+            PositionTopLeft(btnCredits.GetComponent<RectTransform>(), 0, -288);
+
+            GameObject btnQuit = CreateWesternButton(leftCol.transform, "Btn_Quit", "menu_quit", "QUITTER", font, btnNorm, btnHover, new Vector2(570, 82), 30);
+            PositionTopLeft(btnQuit.GetComponent<RectTransform>(), 0, -384);
 
             // Large, touch-friendly Bottom-Right 6-Language Selector Bar (EN FR DE IT ES PT)
             var langBar = new GameObject("LanguageBar");
@@ -2129,6 +2159,23 @@ namespace Dustland.Editor
             GameObject btnCloseResume = CreateWesternButton(resumeCard, "Btn_CloseResume", "btn_close", "FERMER", font, btnNorm, btnHover, new Vector2(240, 66), 26);
             AnchorBottomCenter(btnCloseResume.GetComponent<RectTransform>(), 138, 34, 240, 66);
 
+            // --- MODAL 1B: HOW TO PLAY / COMMENT JOUER (lowered cleanly below centered logo!) ---
+            GameObject howToPlayPanel = CreateModalBackdrop(canvas.transform, "HowToPlayModal", panelSprite, new Vector2(1060, 520), out RectTransform howCard, new Vector2(0f, -118f));
+            TMP_Text howTitle = CreateText(howCard, "Title", "COMMENT JOUER", font, 36, new Color(0.96f, 0.82f, 0.54f, 1f), TextAlignmentOptions.Center);
+            AttachLocalizedKey(howTitle.gameObject, "howto_title", true);
+            AnchorTopCenter(howTitle.rectTransform, 0, -28, 960, 48);
+
+            TMP_Text howBody = CreateText(howCard, "HowToPlayBody", "", font, 22, new Color(0.95f, 0.90f, 0.80f, 1f), TextAlignmentOptions.Left);
+            howBody.richText = true;
+            howBody.enableAutoSizing = true;
+            howBody.fontSizeMin = 17;
+            howBody.fontSizeMax = 23;
+            AttachLocalizedKey(howBody.gameObject, "howto_body", false);
+            AnchorTopCenter(howBody.rectTransform, 0, -86, 950, 315);
+
+            GameObject btnCloseHow = CreateWesternButton(howCard, "Btn_CloseHowToPlay", "btn_close", "FERMER", font, btnNorm, btnHover, new Vector2(260, 66), 26);
+            AnchorBottomCenter(btnCloseHow.GetComponent<RectTransform>(), 0, 28, 260, 66);
+
             // --- MODAL 2: CREDITS (lowered cleanly below centered DUSTLAND logo!) ---
             GameObject creditsPanel = CreateModalBackdrop(canvas.transform, "CreditsModal", panelSprite, new Vector2(820, 420), out RectTransform creditsCard, new Vector2(0f, -140f));
             TMP_Text creditsTitle = CreateText(creditsCard, "Title", "CRÉDITS", font, 38, new Color(0.96f, 0.82f, 0.54f, 1f), TextAlignmentOptions.Center);
@@ -2151,7 +2198,7 @@ namespace Dustland.Editor
             updBtnRt.pivot = new Vector2(1, 1);
             updBtnRt.anchoredPosition = new Vector2(-42, -28);
 
-            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.18", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
+            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.0", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
             versionStatusTxt.fontStyle = FontStyles.Bold;
             var verRt = versionStatusTxt.rectTransform;
             verRt.anchorMin = new Vector2(1, 1);
@@ -2185,8 +2232,12 @@ namespace Dustland.Editor
             so.FindProperty("languageBarObject").objectReferenceValue = langBar;
             so.FindProperty("startGameButton").objectReferenceValue = btnStart.GetComponent<Button>();
             so.FindProperty("resumeLevelButton").objectReferenceValue = btnResume.GetComponent<Button>();
+            so.FindProperty("howToPlayButton").objectReferenceValue = btnHowToPlay.GetComponent<Button>();
             so.FindProperty("creditsButton").objectReferenceValue = btnCredits.GetComponent<Button>();
             so.FindProperty("quitButton").objectReferenceValue = btnQuit.GetComponent<Button>();
+
+            so.FindProperty("howToPlayPanel").objectReferenceValue = howToPlayPanel;
+            so.FindProperty("howToPlayCloseButton").objectReferenceValue = btnCloseHow.GetComponent<Button>();
 
             so.FindProperty("resumePanel").objectReferenceValue = resumePanel;
             so.FindProperty("levelCodeInput").objectReferenceValue = codeInput;
@@ -2219,6 +2270,7 @@ namespace Dustland.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
 
             resumePanel.SetActive(false);
+            howToPlayPanel.SetActive(false);
             creditsPanel.SetActive(false);
             updatePanel.SetActive(false);
         }
@@ -2839,7 +2891,8 @@ namespace Dustland.Editor
             rso.FindProperty("chewTobaccoButton").objectReferenceValue = tobaccoBtn.GetComponent<Button>();
             rso.FindProperty("chewTobaccoLabel").objectReferenceValue = tobaccoLabel;
             rso.FindProperty("chewFeedbackText").objectReferenceValue = chewFeedbackTxt;
-            rso.FindProperty("chewTobaccoMaxCharges").intValue = 3;
+            // Level 1 consumable balance: 2 chewing tobacco (Level 2 = 3, Level 3 = 2 + 1 camp, Level 4 = 3 + 1 camp)
+            rso.FindProperty("chewTobaccoMaxCharges").intValue = 2;
             rso.FindProperty("chewTobaccoHealAmount").intValue = 30;
             rso.FindProperty("chewTobaccoClip").objectReferenceValue = chewTobaccoSfx;
             rso.FindProperty("backToMenuButton").objectReferenceValue = backBtn.GetComponent<Button>();
@@ -5211,8 +5264,8 @@ namespace Dustland.Editor
             badgeRt.anchoredPosition = new Vector2(-12, 8);
             badgeRt.sizeDelta = new Vector2(76, 40);
 
-            // Bottom-left Campfire Rest Button for Level 3 (available between waves! Restores 100% HP & +3 Chewing Tobacco!)
-            GameObject campBtnL3 = CreateWesternButton(hudRoot.transform, "Btn_CampfireRest", "", "CAMP (2)", font, btnNorm, btnHover, new Vector2(148, 72), 22);
+            // Bottom-left Campfire Rest Button for Level 3 (1 tent camp, restores 100% HP!)
+            GameObject campBtnL3 = CreateWesternButton(hudRoot.transform, "Btn_CampfireRest", "", "CAMP (1)", font, btnNorm, btnHover, new Vector2(148, 72), 22);
             ForceSingleLineButtonLabel(campBtnL3, 16, 22);
             var campBtnRtL3 = campBtnL3.GetComponent<RectTransform>();
             campBtnRtL3.anchorMin = new Vector2(0, 0);
@@ -5378,7 +5431,7 @@ namespace Dustland.Editor
             rso.FindProperty("campfireRest").objectReferenceValue = campRestCtrlL3;
             rso.FindProperty("campButton").objectReferenceValue = campBtnL3.GetComponent<Button>();
             rso.FindProperty("campButtonLabel").objectReferenceValue = campBtnLabelL3;
-            rso.FindProperty("campMaxUses").intValue = 2;
+            rso.FindProperty("campMaxUses").intValue = 1;
             rso.FindProperty("levelBossTarget").objectReferenceValue = level3Boss;
             rso.FindProperty("bossDuelStandPosition").vector3Value = boss3Stand;
             rso.FindProperty("playerRig").objectReferenceValue = playerRig.transform;
@@ -5394,7 +5447,8 @@ namespace Dustland.Editor
             rso.FindProperty("chewTobaccoButton").objectReferenceValue = tobaccoBtn.GetComponent<Button>();
             rso.FindProperty("chewTobaccoLabel").objectReferenceValue = tobaccoLabel;
             rso.FindProperty("chewFeedbackText").objectReferenceValue = chewFeedbackTxt;
-            rso.FindProperty("chewTobaccoMaxCharges").intValue = 3;
+            // Level 3 consumable balance: 2 chewing tobacco + 1 camp tent (future Level 4: 3 tobacco + 1 camp tent)
+            rso.FindProperty("chewTobaccoMaxCharges").intValue = 2;
             rso.FindProperty("chewTobaccoHealAmount").intValue = 30;
             rso.FindProperty("chewTobaccoClip").objectReferenceValue = chewTobaccoSfx;
             rso.FindProperty("backToMenuButton").objectReferenceValue = backBtn.GetComponent<Button>();

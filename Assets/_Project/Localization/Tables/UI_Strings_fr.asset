@@ -138,6 +138,28 @@ MonoBehaviour:
     m_Localized: Les hors-la-loi ont eu raison de vous cette fois.
     m_Metadata:
       m_Items: []
+  - m_Id: 810874493964288
+    m_Localized: COMMENT JOUER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101632
+    m_Localized: COMMENT JOUER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101633
+    m_Localized: "<b>1. D\xC9PLACEMENT AUTOMATIQUE & COMBAT</b>\nVotre personnage
+      avance tout seul et s'arr\xEAte automatiquement devant chaque vague d'ennemis.
+      Bougez votre t\xE9l\xE9phone (gyroscope 180\xB0) pour viser, \xE9liminez tous
+      les hors-la-loi (tir en t\xEAte = \xE9limination directe) et rechargez votre
+      Colt.\nUtilisez le tabac \xE0 chiquer (+30 PV) ou installez le campement entre
+      deux vagues (d\xE8s le Niveau 3, 100 % PV).\n\n<b>2. DUEL DE BOSS \u2014 READY
+      \u2022 STEADY \u2022 GO</b>\nArriv\xE9 face au boss, votre arme est rang\xE9e
+      pour un vrai duel Western.\n\u2022 <b>READY / STEADY</b> : interdiction de
+      tirer ! Un tir anticip\xE9 entra\xEEne la d\xE9faite imm\xE9diate.\n\u2022
+      <b>GO !</b> : d\xE9gainez et tirez avant le boss \u2014 une seule balle d\xE9cide
+      du vainqueur !"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

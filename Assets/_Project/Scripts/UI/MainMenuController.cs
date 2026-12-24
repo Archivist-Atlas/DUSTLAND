@@ -23,8 +23,13 @@ namespace Dustland.UI
         [SerializeField] private GameObject languageBarObject;
         [SerializeField] private Button startGameButton;
         [SerializeField] private Button resumeLevelButton;
+        [SerializeField] private Button howToPlayButton;
         [SerializeField] private Button creditsButton;
         [SerializeField] private Button quitButton;
+
+        [Header("How To Play Modal")]
+        [SerializeField] private GameObject howToPlayPanel;
+        [SerializeField] private Button howToPlayCloseButton;
 
         [Header("Resume Level Modal (Provisional Phase 1)")]
         [SerializeField] private GameObject resumePanel;
@@ -59,11 +64,13 @@ namespace Dustland.UI
         {
             if (startGameButton != null) startGameButton.onClick.AddListener(OnStartGameClicked);
             if (resumeLevelButton != null) resumeLevelButton.onClick.AddListener(OnResumeLevelClicked);
+            if (howToPlayButton != null) howToPlayButton.onClick.AddListener(OnHowToPlayClicked);
             if (creditsButton != null) creditsButton.onClick.AddListener(OnCreditsClicked);
             if (quitButton != null) quitButton.onClick.AddListener(OnQuitClicked);
 
             if (resumeConfirmButton != null) resumeConfirmButton.onClick.AddListener(OnResumeConfirmClicked);
             if (resumeCloseButton != null) resumeCloseButton.onClick.AddListener(CloseAllModals);
+            if (howToPlayCloseButton != null) howToPlayCloseButton.onClick.AddListener(CloseAllModals);
             if (creditsCloseButton != null) creditsCloseButton.onClick.AddListener(CloseAllModals);
             if (checkUpdateButton != null) checkUpdateButton.onClick.AddListener(OnCheckUpdateClicked);
             if (updateDownloadButton != null) updateDownloadButton.onClick.AddListener(OnUpdateDownloadClicked);
@@ -186,6 +193,14 @@ namespace Dustland.UI
             resumeFeedbackText.text = "Code invalide.";
         }
 
+        private void OnHowToPlayClicked()
+        {
+            GameManager.Instance?.Audio?.PlayUiClick();
+            CloseAllModalsImmediate();
+            SetMainMenuControlsVisible(false);
+            if (howToPlayPanel != null) howToPlayPanel.SetActive(true);
+        }
+
         private void OnCreditsClicked()
         {
             GameManager.Instance?.Audio?.PlayUiClick();
@@ -253,6 +268,7 @@ namespace Dustland.UI
         private void CloseAllModalsImmediate()
         {
             if (resumePanel != null) resumePanel.SetActive(false);
+            if (howToPlayPanel != null) howToPlayPanel.SetActive(false);
             if (creditsPanel != null) creditsPanel.SetActive(false);
             if (updatePanel != null) updatePanel.SetActive(false);
             SetMainMenuControlsVisible(true);

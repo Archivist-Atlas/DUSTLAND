@@ -131,6 +131,18 @@ MonoBehaviour:
     m_Key: gameover_body
     m_Metadata:
       m_Items: []
+  - m_Id: 810874493964288
+    m_Key: menu_howto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101632
+    m_Key: howto_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101633
+    m_Key: howto_body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

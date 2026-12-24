@@ -136,6 +136,26 @@ MonoBehaviour:
     m_Localized: Die Gesetzlosen waren diesmal schneller.
     m_Metadata:
       m_Items: []
+  - m_Id: 810874493964288
+    m_Localized: ANLEITUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101632
+    m_Localized: SPIELANLEITUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101633
+    m_Localized: "<b>1. AUTOMATISCHE BEWEGUNG & KAMPF</b>\nDein Cowboy bewegt sich
+      automatisch vorw\xE4rts und h\xE4lt bei jeder Gegnerwelle an. Ziele mit dem
+      180\xB0-Gyroskop, besiege alle Banditen (Kopfschuss = sofortiger Treffer) und
+      lade deinen Colt nach.\nNutze Kautabak (+30 TP) oder das Lager zwischen den
+      Wellen (ab Level 3, 100 % TP).\n\n<b>2. BOSS-DUELL \u2014 READY \u2022 STEADY
+      \u2022 GO</b>\nBeim Boss wird deine Waffe f\xFCr das Duell geholstert.\n\u2022
+      <b>READY / STEADY</b>: NICHT schie\xDFen! Zu fr\xFChes Schie\xDFen bedeutet
+      sofortige Niederlage.\n\u2022 <b>GO!</b>: Ziehe und schie\xDFe schneller als
+      der Boss \u2014 eine einzige Kugel entscheidet!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

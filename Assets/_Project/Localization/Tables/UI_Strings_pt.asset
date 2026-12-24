@@ -138,6 +138,26 @@ MonoBehaviour:
     m_Localized: Os fora da lei levaram a melhor desta vez.
     m_Metadata:
       m_Items: []
+  - m_Id: 810874493964288
+    m_Localized: COMO JOGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101632
+    m_Localized: COMO JOGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101633
+    m_Localized: "<b>1. MOVIMENTO AUTOM\xC1TICO E COMBATE</b>\nSeu cowboy avan\xE7a
+      sozinho e para automaticamente a cada onda de inimigos. Mova o celular (girosc\xF3pio
+      180\xB0) para mirar, elimine todos os bandidos (tiro na cabe\xE7a = elimina\xE7\xE3o
+      imediata) e recarregue seu Colt.\nUse tabaco de mascar (+30 PV) ou monte acampamento
+      entre ondas (a partir do N\xEDvel 3, 100% PV).\n\n<b>2. DUELO DE CHEFE \u2014
+      READY \u2022 STEADY \u2022 GO</b>\nAo chegar no chefe, sua arma \xE9 guardada
+      para o duelo.\n\u2022 <b>READY / STEADY</b>: N\xC3O atire! Atirar antes causa
+      derrota imediata.\n\u2022 <b>GO!</b>: Saque e atire antes do chefe \u2014 uma
+      \xFAnica bala decide o vencedor!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

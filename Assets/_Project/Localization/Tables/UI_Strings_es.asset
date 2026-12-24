@@ -138,6 +138,26 @@ MonoBehaviour:
     m_Localized: "Los forajidos fueron m\xE1s r\xE1pidos esta vez."
     m_Metadata:
       m_Items: []
+  - m_Id: 810874493964288
+    m_Localized: "C\xD3MO JUGAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101632
+    m_Localized: "C\xD3MO JUGAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101633
+    m_Localized: "<b>1. MOVIMIENTO AUTOM\xC1TICO Y COMBATE</b>\nTu personaje avanza
+      solo y se detiene autom\xE1ticamente ante cada oleada de enemigos. Mueve tu
+      tel\xE9fono (giroscopio 180\xB0) para apuntar, elimina a todos los forajidos
+      (disparo a la cabeza = baja instant\xE1nea) y recarga tu Colt.\nUsa el tabaco
+      de mascar (+30 PV) o acampa entre oleadas (desde el Nivel 3, 100% PV).\n\n<b>2.
+      DUELO DE JEFE \u2014 READY \u2022 STEADY \u2022 GO</b>\nAl llegar al jefe,
+      tu arma se guarda para un duelo del Oeste.\n\u2022 <b>READY / STEADY</b>: \xA1PROHIBIDO
+      disparar! Disparar antes significa derrota inmediata.\n\u2022 <b>GO!</b>: Desenfunda
+      y dispara antes que el jefe \u2014 \xA1una sola bala decide el ganador!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

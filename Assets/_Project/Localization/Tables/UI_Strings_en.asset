@@ -136,6 +136,25 @@ MonoBehaviour:
     m_Localized: The outlaws got the best of you this time.
     m_Metadata:
       m_Items: []
+  - m_Id: 810874493964288
+    m_Localized: HOW TO PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101632
+    m_Localized: HOW TO PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 810874540101633
+    m_Localized: "<b>1. AUTO MOVEMENT & COMBAT</b>\nYour cowboy moves forward automatically
+      and stops at each enemy wave. Move your phone (180\xB0 gyroscope) to aim, shoot
+      all outlaws (headshots kill instantly), and reload your Colt.\nUse chewing
+      tobacco (+30 HP) or set up camp between waves (Level 3+, 100% HP).\n\n<b>2.
+      BOSS DUEL \u2014 READY \u2022 STEADY \u2022 GO</b>\nWhen the boss arrives,
+      your gun is holstered for a Western duel.\n\u2022 <b>READY / STEADY</b>: DO
+      NOT shoot! Firing early means instant defeat.\n\u2022 <b>GO!</b>: Draw and
+      shoot before the boss \u2014 one single bullet wins the duel!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
