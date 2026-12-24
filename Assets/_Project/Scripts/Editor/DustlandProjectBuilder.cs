@@ -2141,22 +2141,22 @@ namespace Dustland.Editor
             GameObject btnCloseCredits = CreateWesternButton(creditsCard, "Btn_CloseCredits", "btn_close", "FERMER", font, btnNorm, btnHover, new Vector2(260, 68), 26);
             AnchorBottomCenter(btnCloseCredits.GetComponent<RectTransform>(), 0, 34, 260, 68);
 
-            // --- GITHUB UPDATE BUTTON & VERSION STATUS (Bottom-Right of Main Menu) ---
+            // --- GITHUB UPDATE BUTTON & VERSION STATUS (Top-Right of Main Menu — 100% clear of Bottom-Right LanguageBar!) ---
             GameObject btnCheckUpdate = CreateWesternButton(safeGo.transform, "Btn_CheckUpdate", "", "MAJ", font, btnNorm, btnHover, new Vector2(160, 64), 24);
             ForceSingleLineButtonLabel(btnCheckUpdate, 18, 24);
             var updBtnRt = btnCheckUpdate.GetComponent<RectTransform>();
-            updBtnRt.anchorMin = new Vector2(1, 0);
-            updBtnRt.anchorMax = new Vector2(1, 0);
-            updBtnRt.pivot = new Vector2(1, 0);
-            updBtnRt.anchoredPosition = new Vector2(-34, 28);
+            updBtnRt.anchorMin = new Vector2(1, 1);
+            updBtnRt.anchorMax = new Vector2(1, 1);
+            updBtnRt.pivot = new Vector2(1, 1);
+            updBtnRt.anchoredPosition = new Vector2(-42, -28);
 
-            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.0", font, 22, new Color(0.95f, 0.88f, 0.72f, 0.92f), TextAlignmentOptions.Right);
+            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.6", font, 22, new Color(0.95f, 0.88f, 0.72f, 0.94f), TextAlignmentOptions.Right);
             var verRt = versionStatusTxt.rectTransform;
-            verRt.anchorMin = new Vector2(1, 0);
-            verRt.anchorMax = new Vector2(1, 0);
-            verRt.pivot = new Vector2(1, 0);
-            verRt.anchoredPosition = new Vector2(-210, 42);
-            verRt.sizeDelta = new Vector2(560, 38);
+            verRt.anchorMin = new Vector2(1, 1);
+            verRt.anchorMax = new Vector2(1, 1);
+            verRt.pivot = new Vector2(1, 1);
+            verRt.anchoredPosition = new Vector2(-42, -100);
+            verRt.sizeDelta = new Vector2(460, 38);
 
             // --- MODAL 3: GITHUB RELEASE UPDATE AVAILABLE ---
             GameObject updatePanel = CreateModalBackdrop(canvas.transform, "UpdateModal", panelSprite, new Vector2(920, 480), out RectTransform updateCard, new Vector2(0f, -110f));
