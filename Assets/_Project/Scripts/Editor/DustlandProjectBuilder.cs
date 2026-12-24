@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.10";
-            PlayerSettings.Android.bundleVersionCode = 11;
+            PlayerSettings.bundleVersion = "1.0.11";
+            PlayerSettings.Android.bundleVersionCode = 12;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -2150,7 +2150,7 @@ namespace Dustland.Editor
             updBtnRt.pivot = new Vector2(1, 1);
             updBtnRt.anchoredPosition = new Vector2(-42, -28);
 
-            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.10", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
+            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.11", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
             versionStatusTxt.fontStyle = FontStyles.Bold;
             var verRt = versionStatusTxt.rectTransform;
             verRt.anchorMin = new Vector2(1, 1);
@@ -3908,18 +3908,18 @@ namespace Dustland.Editor
                     Vector3 behindPos = coverPos + right * (sideSign * spawnOffset) + fwd * 2.0f;
                     Vector3 alleyPos = coverPos + right * (sideSign * (spawnOffset * 0.5f)) + fwd * 1.0f;
 
-                    // In Canyon waves (Waves 8-11), slot 3 perches on a grounded ROCK BLOCK LEDGE and falls when killed!
+                    // In Canyon waves (Waves 8-11), slot 3 perches on a grounded solid Sandstone1 ROCK BLOCK and falls when killed!
                     if (w >= 7 && s == 3)
                     {
                         float sniperSide = (w % 2 == 0) ? -1f : 1f;
-                        var ledgeRk = coverRockPool[(w + 1) % coverRockPool.Length];
-                        Vector3 ledgePos = wp + fwd * 15.6f + right * (sniperSide * 5.6f);
+                        var ledgeRk = coverRockPool[0]; // Solid chunky Sandstone1 block
+                        Vector3 ledgePos = wp + fwd * 15.6f + right * (sniperSide * 5.4f);
                         GameObject rockLedge = PlaceImportedProp(
                             envRoot.transform, terrain, $"CanyonSniperRock_W{w + 1}",
                             ledgeRk.obj, ledgeRk.alb, null, ledgeRk.mat,
-                            ledgePos.x, ledgePos.z, (w * 53f) % 360f, 5.8f, 0.95f
+                            ledgePos.x, ledgePos.z, (w * 53f) % 360f, 5.4f, 0.95f
                         );
-                        float ledgeTopY = terrain.SampleHeight(ledgePos) + terrain.transform.position.y + 2.8f;
+                        float ledgeTopY = terrain.SampleHeight(ledgePos) + terrain.transform.position.y + 2.5f;
                         if (rockLedge != null)
                         {
                             var mrs = rockLedge.GetComponentsInChildren<MeshRenderer>();
@@ -3927,9 +3927,9 @@ namespace Dustland.Editor
                             {
                                 Bounds b = mrs[0].bounds;
                                 for (int m = 1; m < mrs.Length; m++) b.Encapsulate(mrs[m].bounds);
-                                ledgeTopY = b.max.y - 0.24f;
+                                ledgeTopY = b.max.y - 0.18f;
                             }
-                            AddCoverCollider(rockLedge, new Vector3(0.82f, 0.72f, 0.78f));
+                            // NO invisible BoxCollider on sniper pedestal so bullets NEVER get blocked in front of the sniper!
                         }
                         Vector3 perchPos = new Vector3(ledgePos.x, ledgeTopY, ledgePos.z);
                         Vector3 fallDir = (-right * sniperSide * 0.82f - fwd * 0.56f).normalized;
@@ -3962,7 +3962,7 @@ namespace Dustland.Editor
                         Vector3 boulderPos = coverPos - fwd * 1.65f;
                         float rkScale = inCanyonWave ? rk.sc * 1.15f : rk.sc;
                         GameObject rockCover = PlaceImportedProp(envRoot.transform, terrain, $"DesertCoverRock_W{w + 1}_{s + 1}", rk.obj, rk.alb, null, rk.mat, boulderPos.x, boulderPos.z, (w * 67f + s * 113f) % 360f, rkScale, 0.35f);
-                        AddCoverCollider(rockCover, new Vector3(0.85f, 0.55f, 0.78f));
+                        AddCoverCollider(rockCover, new Vector3(0.75f, 0.42f, 0.70f));
                     }
 
                     waveTargets[w][s] = SpawnOutlaw(
@@ -4593,18 +4593,18 @@ namespace Dustland.Editor
                     float cz = wp.z + Mathf.Lerp(-4f, 6f, (float)rng.NextDouble());
                     PlaceImportedProp(propsRoot.transform, terrain, $"PlainsCactus_{w:00}", cactusRoot + "/Cactus_1.obj", cactusRoot + "/Cactus_1_Albedo.png", null, MaterialsDir + "/Mat_Cactus_1.mat", cx, cz, (float)rng.NextDouble() * 360f, Mathf.Lerp(2.6f, 3.8f, (float)rng.NextDouble()), 0.18f);
                 }
-                else
+                else if (w >= 7)
                 {
-                    // Grounded rocky talus boulders wedged solidly into the base of both canyon walls (makes the canyon rugged & rocky, ZERO floating!)
+                    // Grounded rocky talus boulders wedged solidly into the base of both vertical canyon walls (skipping w=6 entrance slope!)
                     for (int side = -1; side <= 1; side += 2)
                     {
                         for (int b = 0; b < 2; b++)
                         {
                             var oc = classicCliffs[(w * 3 + b + (side > 0 ? 1 : 0)) % classicCliffs.Length];
-                            float bx = wp.x + side * Mathf.Lerp(8.8f, 10.6f, (float)rng.NextDouble());
+                            float bx = wp.x + side * Mathf.Lerp(10.0f, 11.6f, (float)rng.NextDouble());
                             float bz = wp.z + (b == 0 ? -4.5f : 6.5f) + Mathf.Lerp(-2f, 2f, (float)rng.NextDouble());
-                            float sc = Mathf.Lerp(4.8f, 7.2f, (float)rng.NextDouble());
-                            PlaceImportedProp(propsRoot.transform, terrain, $"CanyonBaseBoulder_{w}_{side}_{b}", oc.obj, oc.alb, null, oc.mat, bx, bz, (float)rng.NextDouble() * 360f, sc, 1.35f);
+                            float sc = Mathf.Lerp(4.8f, 6.8f, (float)rng.NextDouble());
+                            PlaceImportedProp(propsRoot.transform, terrain, $"CanyonBaseBoulder_{w}_{side}_{b}", oc.obj, oc.alb, null, oc.mat, bx, bz, (float)rng.NextDouble() * 360f, sc, 1.75f);
                         }
                     }
                 }
@@ -4616,8 +4616,7 @@ namespace Dustland.Editor
             {
                 (-11.4f,  19.5f, 1.52f,  110f, 1.15f), // Perched on Plains_Fence_1 overlooking the trail
                 ( 11.2f,  15.5f, 4.10f, -135f, 1.25f), // Perched high in Dead Tree 1
-                (-10.8f,  99.0f, 1.62f,   95f, 1.15f), // Perched on Plains_Fence_2
-                (  6.5f, 146.0f, 1.52f, -110f, 1.15f)  // Perched on Plains_Fence_3 at Canyon Entrance
+                (-10.8f,  99.0f, 1.62f,   95f, 1.15f)  // Perched on Plains_Fence_2
             };
             for (int v = 0; v < perchedVultures.Length; v++)
             {
@@ -4633,7 +4632,6 @@ namespace Dustland.Editor
             // 4. Rustic Broken Wooden Fences, Abandoned Wagons, Outlaw Camp Cabins & Hay Bales
             PlaceImportedProp(propsRoot.transform, terrain, "Plains_Fence_1", cRoot + "/Fence/Fence.obj", cRoot + "/Fence/Fence_Albedo.png", null, MaterialsDir + "/Mat_Fence.mat", -11.5f, 19.5f, 74f, 4.8f, 0.04f);
             PlaceImportedProp(propsRoot.transform, terrain, "Plains_Fence_2", cRoot + "/Fence/Fence.obj", cRoot + "/Fence/Fence_Albedo.png", null, MaterialsDir + "/Mat_Fence.mat", -11.0f, 99.0f, 82f, 5.2f, 0.04f);
-            PlaceImportedProp(propsRoot.transform, terrain, "Plains_Fence_3", cRoot + "/Fence/Fence.obj", cRoot + "/Fence/Fence_Albedo.png", null, MaterialsDir + "/Mat_Fence.mat", 6.5f, 146.0f, -72f, 4.8f, 0.04f);
 
             AddCoverCollider(PlaceImportedProp(propsRoot.transform, terrain, "Plains_Wagon_1", cRoot + "/Wagon/Wagon.obj", cRoot + "/Wagon/Wagon_Albedo.png", null, MaterialsDir + "/Mat_Wagon.mat", 14.5f, 86.0f, -38f, 4.6f, 0.06f), new Vector3(0.95f, 0.42f, 0.44f));
             AddCoverCollider(PlaceImportedProp(propsRoot.transform, terrain, "Plains_Wagon_2", cRoot + "/Wagon/Wagon.obj", cRoot + "/Wagon/Wagon_Albedo.png", null, MaterialsDir + "/Mat_Wagon.mat", -10.5f, 102.0f, 42f, 4.6f, 0.06f), new Vector3(0.95f, 0.42f, 0.44f));
