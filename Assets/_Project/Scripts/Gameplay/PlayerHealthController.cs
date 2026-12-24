@@ -95,6 +95,14 @@ namespace Dustland.Gameplay
             }
         }
 
+        public void RestoreFullHealth()
+        {
+            if (IsDead) return;
+            CurrentHealth = maxHealth;
+            _targetFill = 1f;
+            RefreshHealthText();
+        }
+
         public bool Heal(int amount, AudioClip healClip = null)
         {
             if (IsDead || amount <= 0 || CurrentHealth >= maxHealth) return false;

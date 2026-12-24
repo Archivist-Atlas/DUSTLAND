@@ -42,6 +42,7 @@ namespace Dustland.Gameplay
         [SerializeField] private PlayerHealthController playerHealth;
         [SerializeField] private PlayerDeathSequence deathSequence;
         [SerializeField] private BossDuelController bossDuelController;
+        [SerializeField] private CampfireRestController campfireRest;
         [SerializeField] private OutlawTarget levelBossTarget;
         [SerializeField] private Vector3 bossDuelStandPosition;
         [SerializeField] private Transform playerRig;
@@ -65,6 +66,9 @@ namespace Dustland.Gameplay
         [SerializeField] private Button chewTobaccoButton;
         [SerializeField] private TMP_Text chewTobaccoLabel;
         [SerializeField] private TMP_Text chewFeedbackText;
+        [SerializeField] private Button campButton;
+        [SerializeField] private TMP_Text campButtonLabel;
+        [SerializeField] private int campMaxUses = 2;
         [SerializeField] private Button backToMenuButton;
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private TMP_Text ammoText;
@@ -100,12 +104,14 @@ namespace Dustland.Gameplay
         private bool _inStopZone;
         private bool _levelCompleted;
         private bool _inBossDuel;
+        private bool _isCamping;
         private bool _isDead;
         private float _stepTimer;
         private bool _useStepA = true;
         private float _startZ;
         private float _endZ;
         private int _chewTobaccoRemaining;
+        private int _campUsesRemaining;
         private int _currentWaypointIndex;
         private int _lastGruntIndex = -1;
         private readonly HashSet<OutlawTarget> _activeWaveTargets = new HashSet<OutlawTarget>();
@@ -123,10 +129,13 @@ namespace Dustland.Gameplay
             if (reloadButton != null) reloadButton.onClick.AddListener(ManualReload);
             if (recenterButton != null) recenterButton.onClick.AddListener(() => gyroAim?.Recenter());
             if (chewTobaccoButton != null) chewTobaccoButton.onClick.AddListener(UseChewTobacco);
+            if (campButton != null) campButton.onClick.AddListener(TrySetupCamp);
             if (backToMenuButton != null) backToMenuButton.onClick.AddListener(ReturnToMenu);
 
             _chewTobaccoRemaining = Mathf.Max(0, chewTobaccoMaxCharges);
+            _campUsesRemaining = Mathf.Max(0, campMaxUses);
             RefreshChewTobaccoUI();
+            RefreshCampUI();
             if (victoryNextLevelButton != null) victoryNextLevelButton.onClick.AddListener(GoToNextLevel);
             if (victoryMenuButton != null) victoryMenuButton.onClick.AddListener(ReturnToMenu);
             if (retryButton != null) retryButton.onClick.AddListener(RetryLevel);
@@ -268,15 +277,17 @@ namespace Dustland.Gameplay
             IsMoving = false;
             _inStopZone = true;
             firstPersonColt?.SetWalking(false);
+            RefreshCampUI();
             UpdateStatusText();
         }
 
         public void ResumeMovement()
         {
-            if (_levelCompleted || _isDead) return;
+            if (_levelCompleted || _isDead || _isCamping) return;
             _inStopZone = false;
             IsMoving = true;
             firstPersonColt?.SetWalking(true);
+            RefreshCampUI();
             UpdateStatusText();
         }
 
@@ -464,6 +475,80 @@ namespace Dustland.Gameplay
                 yield return null;
             }
             chewFeedbackText.gameObject.SetActive(false);
+        }
+
+        public void TrySetupCamp()
+        {
+            if (_levelCompleted || _isDead || _inBossDuel || _isCamping || campfireRest == null || _campUsesRemaining <= 0) return;
+
+            if (_inStopZone)
+            {
+                if (chewFeedbackText != null)
+                {
+                    if (_chewFeedbackRoutine != null) StopCoroutine(_chewFeedbackRoutine);
+                    _chewFeedbackRoutine = StartCoroutine(CustomFeedbackRoutine("Terminez la vague en cours avant de camper !", new Color(1.0f, 0.72f, 0.34f, 1f)));
+                }
+                return;
+            }
+
+            _isCamping = true;
+            IsMoving = false;
+            _campUsesRemaining--;
+            RefreshCampUI();
+
+            firstPersonColt?.SetWalking(false);
+            firstPersonColt?.SetHolsteredImmediate();
+            gyroAim?.SetAimEnabled(false);
+            if (hudRoot != null) hudRoot.SetActive(false);
+            if (crosshairRect != null) crosshairRect.gameObject.SetActive(false);
+
+            campfireRest.BeginCampRest(
+                onMidSleepRestore: () =>
+                {
+                    playerHealth?.RestoreFullHealth();
+                    _chewTobaccoRemaining += 3;
+                    RefreshChewTobaccoUI();
+                },
+                onCampFinished: () =>
+                {
+                    _isCamping = false;
+                    if (_isDead || _levelCompleted) return;
+                    if (hudRoot != null) hudRoot.SetActive(true);
+                    if (crosshairRect != null) crosshairRect.gameObject.SetActive(true);
+                    firstPersonColt?.DrawWeapon();
+                    gyroAim?.SetAimEnabled(true);
+                    ResumeMovement();
+                }
+            );
+        }
+
+        private IEnumerator CustomFeedbackRoutine(string msg, Color baseCol)
+        {
+            chewFeedbackText.gameObject.SetActive(true);
+            chewFeedbackText.text = msg;
+            chewFeedbackText.color = baseCol;
+            yield return new WaitForSeconds(1.55f);
+            float e = 0f;
+            while (e < 0.45f)
+            {
+                e += Time.deltaTime;
+                baseCol.a = 1f - Mathf.Clamp01(e / 0.45f);
+                chewFeedbackText.color = baseCol;
+                yield return null;
+            }
+            chewFeedbackText.gameObject.SetActive(false);
+        }
+
+        private void RefreshCampUI()
+        {
+            if (campButtonLabel != null)
+            {
+                campButtonLabel.text = $"CAMP ({_campUsesRemaining})";
+            }
+            if (campButton != null)
+            {
+                campButton.interactable = !_inStopZone && !_inBossDuel && !_isCamping && _campUsesRemaining > 0;
+            }
         }
 
         private void RefreshChewTobaccoUI()

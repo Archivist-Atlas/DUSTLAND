@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.5";
-            PlayerSettings.Android.bundleVersionCode = 6;
+            PlayerSettings.bundleVersion = "1.0.6";
+            PlayerSettings.Android.bundleVersionCode = 7;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -4096,6 +4096,36 @@ namespace Dustland.Editor
             badgeRt.anchoredPosition = new Vector2(-12, 8);
             badgeRt.sizeDelta = new Vector2(76, 40);
 
+            // Bottom-left Campfire Rest Button (available between waves! Restores 100% HP & +3 Chewing Tobacco!)
+            GameObject campBtn = CreateWesternButton(hudRoot.transform, "Btn_CampfireRest", "", "CAMP (2)", font, btnNorm, btnHover, new Vector2(148, 72), 22);
+            ForceSingleLineButtonLabel(campBtn, 16, 22);
+            var campBtnRt = campBtn.GetComponent<RectTransform>();
+            campBtnRt.anchorMin = new Vector2(0, 0);
+            campBtnRt.anchorMax = new Vector2(0, 0);
+            campBtnRt.pivot = new Vector2(0, 0);
+            campBtnRt.anchoredPosition = new Vector2(36, 298);
+            TMP_Text campBtnLabel = campBtn.GetComponentInChildren<TMP_Text>();
+            if (campBtnLabel != null) campBtnLabel.color = new Color(1.0f, 0.80f, 0.42f, 1f);
+
+            // Sleep Fade Overlay + Camp Banner directly under Level2HudCanvas
+            var sleepFadeGo = new GameObject("SleepFadeOverlay");
+            sleepFadeGo.transform.SetParent(hudCanvas.transform, false);
+            var sleepFadeImg = sleepFadeGo.AddComponent<Image>();
+            sleepFadeImg.color = new Color(0.02f, 0.02f, 0.05f, 0f);
+            sleepFadeImg.raycastTarget = false;
+            StretchFull(sleepFadeImg.rectTransform);
+            sleepFadeGo.SetActive(false);
+
+            TMP_Text campBannerTxt = CreateText(hudCanvas.transform, "CampBannerText", "CAMPEMENT — LA NUIT TOMBE...", font, 44, new Color(1.0f, 0.80f, 0.42f, 1f), TextAlignmentOptions.Center);
+            AnchorTopCenter(campBannerTxt.rectTransform, 0, -90, 920, 68);
+            campBannerTxt.gameObject.SetActive(false);
+
+            // Build reusable 3D CampSite (Tent + Campfire + animated Flames + rising Smoke + warm flickering PointLight!)
+            CampfireRestController campRestCtrl = BuildLevel2CampSiteController(
+                envRoot.transform, playerRig, camGo.transform, terrain, sun,
+                sleepFadeImg, campBannerTxt
+            );
+
             GameObject reloadBtn = CreateWesternButton(hudRoot.transform, "Btn_Reload", "btn_reload", "RECHARGER", font, btnNorm, btnHover, new Vector2(236, 74), 24);
             var relRt = reloadBtn.GetComponent<RectTransform>();
             relRt.anchorMin = new Vector2(1, 0);
@@ -4245,6 +4275,10 @@ namespace Dustland.Editor
             rso.FindProperty("playerHealth").objectReferenceValue = healthCtrl;
             rso.FindProperty("deathSequence").objectReferenceValue = deathSeq;
             rso.FindProperty("bossDuelController").objectReferenceValue = bossDuelCtrl;
+            rso.FindProperty("campfireRest").objectReferenceValue = campRestCtrl;
+            rso.FindProperty("campButton").objectReferenceValue = campBtn.GetComponent<Button>();
+            rso.FindProperty("campButtonLabel").objectReferenceValue = campBtnLabel;
+            rso.FindProperty("campMaxUses").intValue = 2;
             rso.FindProperty("levelBossTarget").objectReferenceValue = level2Boss;
             rso.FindProperty("bossDuelStandPosition").vector3Value = boss2Stand;
             rso.FindProperty("playerRig").objectReferenceValue = playerRig.transform;
@@ -4635,6 +4669,112 @@ namespace Dustland.Editor
                 escapePath: new[] { new Vector3(-22.0f, 0f, 86.0f), new Vector3(-44.0f, 0f, 80.0f), new Vector3(-78.0f, 0f, 74.0f) },
                 neighClip: horseNeigh, gallopClip: horseGallop
             );
+        }
+
+        private static CampfireRestController BuildLevel2CampSiteController(
+            Transform envRoot, GameObject playerRig, Transform camTransform, Terrain terrain, Light sunLight,
+            Image sleepFadeImg, TMP_Text campBannerTxt)
+        {
+            var campRoot = new GameObject("CampSite_DynamicRoot");
+            campRoot.transform.SetParent(envRoot, false);
+
+            string campArt = ProjectRoot + "/Art/Props/Camp";
+            // 1. 3D Campfire at center
+            GameObject fireModel = AssetDatabase.LoadAssetAtPath<GameObject>(campArt + "/Campfire/Campfire.obj");
+            if (fireModel != null)
+            {
+                Texture2D fAlb = AssetDatabase.LoadAssetAtPath<Texture2D>(campArt + "/Campfire/Campfire_Albedo.png");
+                Material fMat = CreateUrpLitMaterial(MaterialsDir + "/Mat_Campfire.mat", fAlb, null, Color.white, smoothness: 0.08f, doubleSided: true);
+                GameObject fGo = (GameObject)PrefabUtility.InstantiatePrefab(fireModel);
+                fGo.name = "Campfire_3D";
+                fGo.transform.SetParent(campRoot.transform, false);
+                fGo.transform.localPosition = Vector3.zero;
+                fGo.transform.localScale = Vector3.one * 1.45f;
+                foreach (MeshRenderer mr in fGo.GetComponentsInChildren<MeshRenderer>()) mr.sharedMaterial = fMat;
+            }
+
+            // 2. 3D Tent pitched right behind the campfire
+            GameObject tentModel = AssetDatabase.LoadAssetAtPath<GameObject>(campArt + "/Tente/Tente.obj");
+            if (tentModel != null)
+            {
+                Texture2D tAlb = AssetDatabase.LoadAssetAtPath<Texture2D>(campArt + "/Tente/Tente_Albedo.png");
+                Material tMat = CreateUrpLitMaterial(MaterialsDir + "/Mat_Tente.mat", tAlb, null, Color.white, smoothness: 0.06f, doubleSided: true);
+                GameObject tGo = (GameObject)PrefabUtility.InstantiatePrefab(tentModel);
+                tGo.name = "Tente_3D";
+                tGo.transform.SetParent(campRoot.transform, false);
+                tGo.transform.localPosition = new Vector3(0.45f, -0.05f, -2.35f);
+                tGo.transform.localRotation = Quaternion.Euler(0f, -15f, 0f);
+                tGo.transform.localScale = Vector3.one * 3.55f;
+                foreach (MeshRenderer mr in tGo.GetComponentsInChildren<MeshRenderer>()) mr.sharedMaterial = tMat;
+            }
+
+            // 3. Warm Flickering Fire PointLight
+            var lightGo = new GameObject("CampfireLight");
+            lightGo.transform.SetParent(campRoot.transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0.72f, 0f);
+            var fireLight = lightGo.AddComponent<Light>();
+            fireLight.type = LightType.Point;
+            fireLight.color = new Color(1.0f, 0.56f, 0.18f, 1f);
+            fireLight.intensity = 3.5f;
+            fireLight.range = 18f;
+
+            // 4. Animated Rising Flames ParticleSystem (warm orange-gold additive glow!)
+            Material flashMat = AssetDatabase.LoadAssetAtPath<Material>(MaterialsDir + "/Mat_MuzzleFlash.mat");
+            var flameGo = new GameObject("CampfireFlames");
+            flameGo.transform.SetParent(campRoot.transform, false);
+            flameGo.transform.localPosition = new Vector3(0f, 0.22f, 0f);
+            flameGo.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            var flamePs = flameGo.AddComponent<ParticleSystem>();
+            var fm = flamePs.main;
+            fm.loop = true;
+            fm.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.85f);
+            fm.startSpeed = new ParticleSystem.MinMaxCurve(0.85f, 1.65f);
+            fm.startSize = new ParticleSystem.MinMaxCurve(0.32f, 0.62f);
+            fm.startColor = new ParticleSystem.MinMaxGradient(new Color(1.0f, 0.78f, 0.20f, 0.95f), new Color(1.0f, 0.34f, 0.06f, 0.85f));
+            fm.maxParticles = 60;
+            var fe = flamePs.emission; fe.rateOverTime = 34f;
+            var fs = flamePs.shape; fs.shapeType = ParticleSystemShapeType.Cone; fs.angle = 16f; fs.radius = 0.24f;
+            var fSize = flamePs.sizeOverLifetime; fSize.enabled = true;
+            fSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.85f), new Keyframe(1f, 0.12f)));
+            if (flashMat != null) flameGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = flashMat;
+
+            // 5. Rising Woodsmoke Plume ParticleSystem
+            Material dustMat = AssetDatabase.LoadAssetAtPath<Material>(MaterialsDir + "/Mat_DustMote.mat");
+            var smokeGo = new GameObject("CampfireSmoke");
+            smokeGo.transform.SetParent(campRoot.transform, false);
+            smokeGo.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+            smokeGo.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            var smokePs = smokeGo.AddComponent<ParticleSystem>();
+            var sm = smokePs.main;
+            sm.loop = true;
+            sm.startLifetime = new ParticleSystem.MinMaxCurve(2.6f, 4.2f);
+            sm.startSpeed = new ParticleSystem.MinMaxCurve(0.75f, 1.35f);
+            sm.startSize = new ParticleSystem.MinMaxCurve(0.45f, 0.95f);
+            sm.startColor = new ParticleSystem.MinMaxGradient(new Color(0.68f, 0.65f, 0.62f, 0.42f), new Color(0.42f, 0.40f, 0.38f, 0.28f));
+            sm.maxParticles = 60;
+            var se = smokePs.emission; se.rateOverTime = 12f;
+            var ss = smokePs.shape; ss.shapeType = ParticleSystemShapeType.Cone; ss.angle = 20f; ss.radius = 0.22f;
+            var sSize = smokePs.sizeOverLifetime; sSize.enabled = true;
+            sSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(1f, 2.5f)));
+            if (dustMat != null) smokeGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = dustMat;
+
+            campRoot.SetActive(false);
+
+            var ctrl = playerRig.AddComponent<CampfireRestController>();
+            SerializedObject cso = new SerializedObject(ctrl);
+            cso.FindProperty("playerRig").objectReferenceValue = playerRig.transform;
+            cso.FindProperty("cameraTransform").objectReferenceValue = camTransform;
+            cso.FindProperty("desertTerrain").objectReferenceValue = terrain;
+            cso.FindProperty("sunLight").objectReferenceValue = sunLight;
+            cso.FindProperty("campRootObject").objectReferenceValue = campRoot;
+            cso.FindProperty("firePointLight").objectReferenceValue = fireLight;
+            cso.FindProperty("flameParticles").objectReferenceValue = flamePs;
+            cso.FindProperty("smokeParticles").objectReferenceValue = smokePs;
+            cso.FindProperty("sleepFadeOverlay").objectReferenceValue = sleepFadeImg;
+            cso.FindProperty("campBannerText").objectReferenceValue = campBannerTxt;
+            cso.FindProperty("fireCrackleClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_CampfireCrackle.wav");
+            cso.ApplyModifiedPropertiesWithoutUndo();
+            return ctrl;
         }
 
         private static BossDuelConfigSO BuildBoss2DuelConfig(AudioClip bossShotClip)
