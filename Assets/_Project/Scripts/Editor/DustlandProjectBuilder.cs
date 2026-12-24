@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.2";
-            PlayerSettings.Android.bundleVersionCode = 3;
+            PlayerSettings.bundleVersion = "1.0.3";
+            PlayerSettings.Android.bundleVersionCode = 4;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -3097,8 +3097,8 @@ namespace Dustland.Editor
             cfg.readyDurationSeconds = 1.25f;
             cfg.steadyMinWaitSeconds = 0.25f;
             cfg.steadyMaxWaitSeconds = 3.6f;
-            cfg.minReactionMs = 240;
-            cfg.maxReactionMs = 320;
+            cfg.minReactionMs = 420;
+            cfg.maxReactionMs = 520;
             cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/Dusty Frontier Ambience.mp3");
             cfg.readyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelReady.wav");
             cfg.steadyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelSteady.wav");
@@ -4592,8 +4592,8 @@ namespace Dustland.Editor
             cfg.readyDurationSeconds = 1.20f;
             cfg.steadyMinWaitSeconds = 0.25f;
             cfg.steadyMaxWaitSeconds = 3.6f;
-            cfg.minReactionMs = 200;
-            cfg.maxReactionMs = 270;
+            cfg.minReactionMs = 340;
+            cfg.maxReactionMs = 430;
             cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/Dusty Frontier Ambience.mp3");
             cfg.readyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelReady.wav");
             cfg.steadyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelSteady.wav");
@@ -5315,8 +5315,8 @@ namespace Dustland.Editor
             cfg.readyDurationSeconds = 1.15f;
             cfg.steadyMinWaitSeconds = 0.25f;
             cfg.steadyMaxWaitSeconds = 3.5f;
-            cfg.minReactionMs = 170;
-            cfg.maxReactionMs = 240;
+            cfg.minReactionMs = 280;
+            cfg.maxReactionMs = 360;
             cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/Dusty Frontier Ambience.mp3");
             cfg.readyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelReady.wav");
             cfg.steadyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelSteady.wav");

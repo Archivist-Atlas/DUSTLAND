@@ -666,88 +666,64 @@ namespace Dustland.Gameplay
             }
             outward = outward.sqrMagnitude > 0.01f ? outward.normalized : Vector3.left;
 
-            // Stage 1 (0.28s): Dramatic hit stagger over the roof ledge, pitching forward
-            Vector3 ledgePos = startPos + outward * 2.15f + Vector3.up * 0.12f;
-            Quaternion tipRot = Quaternion.LookRotation(outward, Vector3.up) * Quaternion.Euler(58f, 14f, 18f);
+            // Stage 1 (0.26s): Dramatic forward pitch over the roof edge, launching cleanly clear of any balcony/eaves!
+            Vector3 ledgePos = startPos + outward * 2.45f + Vector3.up * 0.16f;
+            Quaternion tipRot = Quaternion.LookRotation(outward, Vector3.up) * Quaternion.Euler(72f, 12f, 16f);
 
             float e = 0f;
-            while (e < 0.28f)
+            while (e < 0.26f)
             {
                 e += Time.deltaTime;
-                float u = Mathf.Clamp01(e / 0.28f);
+                float u = Mathf.Clamp01(e / 0.26f);
                 float smooth = u * u * (3f - 2f * u);
-                ApplyAnimParams(0f, 0f, -0.75f, -0.65f, 0.55f, 0.65f, 0f, Mathf.Lerp(_crouchBlend, 0.42f, smooth), Mathf.Lerp(1f, 0.25f, u));
+                ApplyAnimParams(0f, 0f, -0.75f, -0.65f, 0.55f, 0.65f, 0f, Mathf.Lerp(_crouchBlend, 0.48f, smooth), Mathf.Lerp(1f, 0.25f, u));
                 transform.position = Vector3.Lerp(startPos, ledgePos, smooth);
                 transform.rotation = Quaternion.Slerp(startRot, tipRot, smooth);
                 yield return null;
             }
 
-            // Stage 2: Realistic limp ragdoll tumble — if this building has a balcony (Saloon), randomly either:
-            //   (A) Slump & lie FLUSH on the wooden balcony planks (zero floating!), OR
-            //   (B) Strike the balcony edge, slump/roll limp over the wooden railing, and tumble down into the street!
+            // Stage 2: Clean forward parabolic arc clear of the balcony & eaves -> limp ragdoll tumble down into the dusty street!
             Vector3 pos = transform.position;
-            float vy = -1.2f;
-            float horizSpeed = 2.45f;
-            const float gravity = 15.2f;
+            float vy = 1.05f;        // Slight forward-upward arc so body clears the balcony cleanly without clipping through it!
+            float horizSpeed = 3.90f;
+            const float gravity = 15.6f;
             float spinSign = (UnityEngine.Random.value < 0.5f) ? 1f : -1f;
-            float pitchRate = 225f;
-            float rollRate = 125f * spinSign;
-            float yawRate = 60f * spinSign;
-
-            bool hasBalcony = balconyLandingY > 1.0f;
-            bool stayOnBalcony = hasBalcony && (UnityEngine.Random.value < 0.5f);
-            bool rolledOffBalcony = false;
+            float pitchRate = 215f;  // Natural head-first forward tumble
+            float rollRate = 95f * spinSign;
+            float yawRate = 45f * spinSign;
 
             float groundY = (_terrain != null)
                 ? _terrain.SampleHeight(pos) + _terrain.transform.position.y
                 : 0f;
-            float targetFloorY = stayOnBalcony ? balconyLandingY : groundY;
 
             float safetyTimer = 0f;
-            while (pos.y > targetFloorY + 0.04f && safetyTimer < 3.4f)
+            while (pos.y > groundY + 0.08f && safetyTimer < 3.2f)
             {
                 float dt = Time.deltaTime;
                 safetyTimer += dt;
                 vy -= gravity * dt;
                 pos += outward * (horizSpeed * dt);
                 pos.y += vy * dt;
-                horizSpeed = Mathf.Max(0.75f, horizSpeed - dt * 0.9f);
+                horizSpeed = Mathf.Max(1.1f, horizSpeed - dt * 0.85f);
 
-                if (!stayOnBalcony && _terrain != null)
+                if (_terrain != null)
                 {
-                    targetFloorY = _terrain.SampleHeight(pos) + _terrain.transform.position.y;
+                    groundY = _terrain.SampleHeight(pos) + _terrain.transform.position.y;
                 }
 
-                // Dynamic limp ragdoll limb curling & arm flailing during fall (NEVER a stiff board!)
+                // Dynamic limp ragdoll limb curling & arm flailing during forward fall
                 float limpCrouch = 0.48f + Mathf.Sin(safetyTimer * 8.5f) * 0.22f;
                 float leftFlail = -0.85f + Mathf.Sin(safetyTimer * 10.5f) * 0.45f;
                 float rightFlail = -0.80f + Mathf.Cos(safetyTimer * 9.5f) * 0.45f;
                 ApplyAnimParams(0f, 0f, leftFlail, rightFlail, 0.35f, 0.72f, 0f, limpCrouch, 0f);
-
-                // Variant B: Hit the 2nd-floor balcony railing -> limp forward tip-over & roll down to street (no pogo-stick bounce!)
-                if (hasBalcony && !stayOnBalcony && !rolledOffBalcony && pos.y <= balconyLandingY + 0.14f)
-                {
-                    rolledOffBalcony = true;
-                    pos.y = balconyLandingY + 0.14f;
-                    vy = 0.75f;          // Subtle tip-over off the railing, NOT a stiff vertical bounce!
-                    horizSpeed = 3.25f;  // Carries limp body cleanly past the balcony rail
-                    pitchRate = 295f;
-                    rollRate = -195f * spinSign;
-                    if (bodyFallClip != null && _audioSource != null)
-                    {
-                        _audioSource.pitch = 1.08f;
-                        _audioSource.PlayOneShot(bodyFallClip, 0.65f);
-                    }
-                }
 
                 transform.position = pos;
                 transform.Rotate(pitchRate * dt, yawRate * dt, rollRate * dt, Space.Self);
                 yield return null;
             }
 
-            // Stage 3: Rest FLUSH on the balcony planks or dusty street (sunk slightly so zero levitation gap!)
-            float flushOffset = stayOnBalcony ? -0.06f : 0.08f;
-            Vector3 impactPos = new Vector3(pos.x, targetFloorY + flushOffset, pos.z);
+            // Stage 3: Heavy street impact thud + soft settle in the dust!
+            Vector3 impactPos = new Vector3(pos.x, groundY + 0.08f, pos.z);
             transform.position = impactPos;
             Quaternion impactRot = transform.rotation;
             Quaternion flatRot = Quaternion.LookRotation(outward, Vector3.up) * Quaternion.Euler(89f, 26f * spinSign, 18f * spinSign);
@@ -766,11 +742,11 @@ namespace Dustland.Gameplay
                 e += Time.deltaTime;
                 float u = Mathf.Clamp01(e / 0.24f);
                 float settleY = Mathf.Sin(u * Mathf.PI) * 0.08f * (1f - u * 0.6f);
-                transform.position = impactPos + outward * (u * (stayOnBalcony ? 0.15f : 0.35f)) + Vector3.up * settleY;
+                transform.position = impactPos + outward * (u * 0.35f) + Vector3.up * settleY;
                 transform.rotation = Quaternion.Slerp(impactRot, flatRot, u);
                 yield return null;
             }
-            transform.position = impactPos + outward * (stayOnBalcony ? 0.15f : 0.35f);
+            transform.position = impactPos + outward * 0.35f;
             transform.rotation = flatRot;
 
             yield return new WaitForSeconds(2.0f);
