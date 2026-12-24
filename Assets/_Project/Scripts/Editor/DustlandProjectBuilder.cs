@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.11";
-            PlayerSettings.Android.bundleVersionCode = 12;
+            PlayerSettings.bundleVersion = "1.0.12";
+            PlayerSettings.Android.bundleVersionCode = 13;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -2150,7 +2150,7 @@ namespace Dustland.Editor
             updBtnRt.pivot = new Vector2(1, 1);
             updBtnRt.anchoredPosition = new Vector2(-42, -28);
 
-            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.11", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
+            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.12", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
             versionStatusTxt.fontStyle = FontStyles.Bold;
             var verRt = versionStatusTxt.rectTransform;
             verRt.anchorMin = new Vector2(1, 1);
@@ -4592,21 +4592,6 @@ namespace Dustland.Editor
                     float cx = wp.x + cSide * Mathf.Lerp(9.5f, 15.0f, (float)rng.NextDouble());
                     float cz = wp.z + Mathf.Lerp(-4f, 6f, (float)rng.NextDouble());
                     PlaceImportedProp(propsRoot.transform, terrain, $"PlainsCactus_{w:00}", cactusRoot + "/Cactus_1.obj", cactusRoot + "/Cactus_1_Albedo.png", null, MaterialsDir + "/Mat_Cactus_1.mat", cx, cz, (float)rng.NextDouble() * 360f, Mathf.Lerp(2.6f, 3.8f, (float)rng.NextDouble()), 0.18f);
-                }
-                else if (w >= 7)
-                {
-                    // Grounded rocky talus boulders wedged solidly into the base of both vertical canyon walls (skipping w=6 entrance slope!)
-                    for (int side = -1; side <= 1; side += 2)
-                    {
-                        for (int b = 0; b < 2; b++)
-                        {
-                            var oc = classicCliffs[(w * 3 + b + (side > 0 ? 1 : 0)) % classicCliffs.Length];
-                            float bx = wp.x + side * Mathf.Lerp(10.0f, 11.6f, (float)rng.NextDouble());
-                            float bz = wp.z + (b == 0 ? -4.5f : 6.5f) + Mathf.Lerp(-2f, 2f, (float)rng.NextDouble());
-                            float sc = Mathf.Lerp(4.8f, 6.8f, (float)rng.NextDouble());
-                            PlaceImportedProp(propsRoot.transform, terrain, $"CanyonBaseBoulder_{w}_{side}_{b}", oc.obj, oc.alb, null, oc.mat, bx, bz, (float)rng.NextDouble() * 360f, sc, 1.75f);
-                        }
-                    }
                 }
             }
 
