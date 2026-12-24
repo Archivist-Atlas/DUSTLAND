@@ -42,11 +42,14 @@ namespace Dustland.Gameplay
         [SerializeField] private float footstepVolume = 0.015f;
         [SerializeField] private AudioClip wantedTapClip;
         [SerializeField] private float wantedTapVolume = 0.10f;
+        [SerializeField] private AudioClip wantedIntroMusicClip;
+        [SerializeField] private float wantedIntroMusicVolume = 0.78f;
         [SerializeField] private AudioClip level1MusicClip;
 
         public event Action OnWantedIntroFinished;
 
         private AudioSource _sfxSource;
+        private AudioSource _introMusicSource;
         private Renderer[] _heroRenderers;
         private MaterialPropertyBlock _mpb;
 
@@ -55,6 +58,11 @@ namespace Dustland.Gameplay
             _sfxSource = gameObject.AddComponent<AudioSource>();
             _sfxSource.playOnAwake = false;
             _sfxSource.spatialBlend = 0f;
+
+            _introMusicSource = gameObject.AddComponent<AudioSource>();
+            _introMusicSource.playOnAwake = false;
+            _introMusicSource.spatialBlend = 0f;
+            _introMusicSource.loop = false;
             _mpb = new MaterialPropertyBlock();
             if (heroCharacterTransform != null)
             {
@@ -90,6 +98,14 @@ namespace Dustland.Gameplay
             {
                 cameraTransform.localPosition = Vector3.zero;
                 cameraTransform.localRotation = Quaternion.identity;
+            }
+
+            // Start the 7-second Wanted approach music clip ('Au galop vers le canyon' 0..7s)
+            if (wantedIntroMusicClip != null && _introMusicSource != null)
+            {
+                _introMusicSource.clip = wantedIntroMusicClip;
+                _introMusicSource.volume = Mathf.Clamp01(wantedIntroMusicVolume);
+                _introMusicSource.Play();
             }
 
             // --- PHASE 1: Natural full-body walk synchronized strictly to distance moved (zero sliding!) ---
@@ -187,6 +203,10 @@ namespace Dustland.Gameplay
             {
                 GameManager.Instance.Audio.PlayMusic(music, 1.0f);
             }
+            if (_introMusicSource != null && _introMusicSource.isPlaying)
+            {
+                StartCoroutine(FadeOutIntroMusicRoutine(0.85f));
+            }
 
             Vector3 turnStartPos = playerRig != null ? playerRig.position : heroEndPosition + Vector3.up * 1.7f;
             Quaternion turnStartRot = playerRig != null ? playerRig.rotation : Quaternion.identity;
@@ -280,6 +300,23 @@ namespace Dustland.Gameplay
             if (wantedPosterTransform != null)
             {
                 StartCoroutine(PosterFlutterRoutine());
+            }
+        }
+
+        private IEnumerator FadeOutIntroMusicRoutine(float duration)
+        {
+            float startVol = _introMusicSource.volume;
+            float e = 0f;
+            while (e < duration && _introMusicSource != null)
+            {
+                e += Time.deltaTime;
+                _introMusicSource.volume = Mathf.Lerp(startVol, 0f, Mathf.Clamp01(e / duration));
+                yield return null;
+            }
+            if (_introMusicSource != null)
+            {
+                _introMusicSource.Stop();
+                _introMusicSource.volume = startVol;
             }
         }
 

@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.3";
-            PlayerSettings.Android.bundleVersionCode = 4;
+            PlayerSettings.bundleVersion = "1.0.4";
+            PlayerSettings.Android.bundleVersionCode = 5;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -2742,6 +2742,7 @@ namespace Dustland.Editor
             AudioClip hurtSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_PlayerHurt.wav");
             AudioClip bodyFallSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_BodyFall.wav");
             AudioClip chewTobaccoSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_ChewTobacco.wav");
+            AudioClip wantedIntroMusic = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Music/WantedIntro_7s.mp3");
             AudioClip lvl1Music = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Music/Dusty Trail Waltz_1.mp3");
 
             // Boss 1 Duel Config (800-900ms reaction + Dusty Frontier Ambience.mp3 + READY/STEADY/GO cues)
@@ -2809,6 +2810,8 @@ namespace Dustland.Editor
             wso.FindProperty("footstepVolume").floatValue = 0.015f;
             wso.FindProperty("wantedTapClip").objectReferenceValue = tapSfx;
             wso.FindProperty("wantedTapVolume").floatValue = 0.10f;
+            wso.FindProperty("wantedIntroMusicClip").objectReferenceValue = wantedIntroMusic;
+            wso.FindProperty("wantedIntroMusicVolume").floatValue = 0.78f;
             wso.FindProperty("level1MusicClip").objectReferenceValue = lvl1Music;
             wso.ApplyModifiedPropertiesWithoutUndo();
 
