@@ -12,6 +12,7 @@ namespace Dustland.Gameplay
     {
         [Header("Configuration")]
         [SerializeField] private WeaponConfigSO weaponConfig;
+        [SerializeField] private AudioClip bulletInsertClip;
         [SerializeField] private int defaultMagazineCapacity = 6;
         [SerializeField] private float defaultReloadDuration = 1.55f;
         [SerializeField] private float defaultFireCooldown = 0.28f;
@@ -137,16 +138,38 @@ namespace Dustland.Gameplay
             IsReloading = true;
             NotifyAmmo();
 
-            AudioClip clip = (weaponConfig != null && weaponConfig.reloadClip != null) ? weaponConfig.reloadClip : fallbackReloadClip;
-            if (clip != null && _weaponAudio != null)
+            int missingBullets = Mathf.Max(1, MagazineCapacity - CurrentAmmo);
+            float fullDuration = weaponConfig != null ? weaponConfig.reloadDurationSeconds : defaultReloadDuration;
+            float perBulletSec = Mathf.Max(0.18f, fullDuration / Mathf.Max(1, MagazineCapacity));
+
+            // Brief cylinder-open motion
+            yield return new WaitForSeconds(0.12f);
+
+            // Load ONE bullet at a time: proportional sound clicks AND proportional reload duration!
+            for (int i = 0; i < missingBullets; i++)
             {
-                _weaponAudio.pitch = 1.0f;
-                _weaponAudio.PlayOneShot(clip, 0.85f);
+                if (bulletInsertClip != null && _weaponAudio != null)
+                {
+                    _weaponAudio.pitch = 0.94f + 0.025f * i;
+                    _weaponAudio.PlayOneShot(bulletInsertClip, 0.90f);
+                }
+                else if (i == 0 && _weaponAudio != null)
+                {
+                    AudioClip clip = (weaponConfig != null && weaponConfig.reloadClip != null) ? weaponConfig.reloadClip : fallbackReloadClip;
+                    if (clip != null)
+                    {
+                        _weaponAudio.pitch = 1.0f;
+                        _weaponAudio.PlayOneShot(clip, 0.85f);
+                    }
+                }
+
+                yield return new WaitForSeconds(perBulletSec);
+                CurrentAmmo = Mathf.Min(MagazineCapacity, CurrentAmmo + 1);
+                NotifyAmmo();
             }
 
-            float duration = weaponConfig != null ? weaponConfig.reloadDurationSeconds : defaultReloadDuration;
-            yield return new WaitForSeconds(Mathf.Max(0.4f, duration));
-
+            // Brief cylinder-close snap
+            yield return new WaitForSeconds(0.08f);
             CurrentAmmo = MagazineCapacity;
             IsReloading = false;
             NotifyAmmo();

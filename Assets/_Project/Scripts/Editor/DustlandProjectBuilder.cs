@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.13";
-            PlayerSettings.Android.bundleVersionCode = 14;
+            PlayerSettings.bundleVersion = "1.0.14";
+            PlayerSettings.Android.bundleVersionCode = 15;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -2150,7 +2150,7 @@ namespace Dustland.Editor
             updBtnRt.pivot = new Vector2(1, 1);
             updBtnRt.anchoredPosition = new Vector2(-42, -28);
 
-            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.13", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
+            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.14", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
             versionStatusTxt.fontStyle = FontStyles.Bold;
             var verRt = versionStatusTxt.rectTransform;
             verRt.anchorMin = new Vector2(1, 1);
@@ -3055,6 +3055,7 @@ namespace Dustland.Editor
 
             SerializedObject so = new SerializedObject(ctrl);
             so.FindProperty("muzzleFlashObject").objectReferenceValue = flash;
+            so.FindProperty("bulletInsertClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_RevolverBulletLoad.wav");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return ctrl;
@@ -4958,10 +4959,10 @@ namespace Dustland.Editor
 
             FirstPersonColtController coltCtrl = BuildFirstPersonColtRig(camGo.transform);
 
-            // 3D Wooden WANTED Board for Boss 2 (EL DIABLO — $1500) at the start of Level 2!
-            Transform posterTransformL2 = BuildWantedBoard(
+            // 3D Wooden WANTED Board for Boss 3 (GRIZZLY JACK — $5000) at the start of Level 3!
+            Transform posterTransformL3 = BuildWantedBoard(
                 envRoot.transform, terrain, new Vector3(-1.35f, 0f, -6.2f),
-                UiArtDir + "/Wanted_Boss2.png", MaterialsDir + "/Mat_WantedPoster_Boss2.mat", "WantedBoard_Boss2"
+                UiArtDir + "/Wanted_Boss3.png", MaterialsDir + "/Mat_WantedPoster_Boss3.mat", "WantedBoard_Boss3"
             );
 
             // --- 3. FOREST TREES, PINES, STUMPS, GRASS, STONES & TRAPPER CABIN ---
@@ -5288,6 +5289,8 @@ namespace Dustland.Editor
             AudioClip hurtSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_PlayerHurt.wav");
             AudioClip bodyFallSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_BodyFall.wav");
             AudioClip chewTobaccoSfx = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_ChewTobacco.wav");
+            AudioClip tapSfxL3 = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_WantedTap.wav");
+            AudioClip wantedIntroMusicL3 = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Music/WantedIntro_7s.mp3");
             AudioClip lvl3Music = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Music/Dusty Trail Waltz_1.mp3");
 
             BossDuelConfigSO boss3DuelConfig = BuildBoss3DuelConfig(enemyShotSfx);
@@ -5325,6 +5328,25 @@ namespace Dustland.Editor
             gso.FindProperty("cameraTransform").objectReferenceValue = camGo.transform;
             gso.ApplyModifiedPropertiesWithoutUndo();
 
+            var wantedCtrlL3 = playerRig.AddComponent<WantedIntroController>();
+            SerializedObject wso3 = new SerializedObject(wantedCtrlL3);
+            wso3.FindProperty("playerRig").objectReferenceValue = playerRig.transform;
+            wso3.FindProperty("cameraTransform").objectReferenceValue = camGo.transform;
+            wso3.FindProperty("heroCharacterTransform").objectReferenceValue = heroIntroL2;
+            wso3.FindProperty("wantedPosterTransform").objectReferenceValue = posterTransformL3;
+            wso3.FindProperty("heroStartPosition").vector3Value = new Vector3(-2.3f, startGroundY, -10.5f);
+            wso3.FindProperty("heroEndPosition").vector3Value = new Vector3(-1.55f, startGroundY, -7.2f);
+            wso3.FindProperty("gameplayStartPosition").vector3Value = new Vector3(0f, startGroundY + 1.75f, -6.0f);
+            wso3.FindProperty("footstepClipA").objectReferenceValue = step1;
+            wso3.FindProperty("footstepClipB").objectReferenceValue = step2;
+            wso3.FindProperty("footstepVolume").floatValue = 0.015f;
+            wso3.FindProperty("wantedTapClip").objectReferenceValue = tapSfxL3;
+            wso3.FindProperty("wantedTapVolume").floatValue = 0.10f;
+            wso3.FindProperty("wantedIntroMusicClip").objectReferenceValue = wantedIntroMusicL3;
+            wso3.FindProperty("wantedIntroMusicVolume").floatValue = 0.78f;
+            wso3.FindProperty("level1MusicClip").objectReferenceValue = lvl3Music;
+            wso3.ApplyModifiedPropertiesWithoutUndo();
+
             var bossDuelCtrl = playerRig.AddComponent<BossDuelController>();
             SerializedObject bdso = new SerializedObject(bossDuelCtrl);
             bdso.FindProperty("duelConfig").objectReferenceValue = boss3DuelConfig;
@@ -5346,6 +5368,7 @@ namespace Dustland.Editor
             rso.FindProperty("randomizeWaveEnemyCount").boolValue = true;
             rso.FindProperty("minRandomEnemiesPerWave").intValue = 2;
             rso.FindProperty("maxRandomEnemiesPerWave").intValue = 4;
+            rso.FindProperty("wantedIntro").objectReferenceValue = wantedCtrlL3;
             rso.FindProperty("gyroAim").objectReferenceValue = gyroCtrl;
             rso.FindProperty("firstPersonColt").objectReferenceValue = coltCtrl;
             rso.FindProperty("playerHealth").objectReferenceValue = healthCtrl;
