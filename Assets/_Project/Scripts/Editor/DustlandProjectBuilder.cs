@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.8";
-            PlayerSettings.Android.bundleVersionCode = 9;
+            PlayerSettings.bundleVersion = "1.0.9";
+            PlayerSettings.Android.bundleVersionCode = 10;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -3768,7 +3768,7 @@ namespace Dustland.Editor
 
             BuildWesternPostProcessingVolume();
 
-            // Winding ~170m Plains Trail Waypoints (more than 2x Level 1's ~75m!)
+            // Winding ~210m Plains & Open Rocky Canyon Trail Waypoints (11 waves!)
             Vector3[] waypoints =
             {
                 new Vector3(  0.0f, 0f,  12.0f), // 0: Wave 1 — Canyon Entry & Windmill Ridge
@@ -3777,14 +3777,16 @@ namespace Dustland.Editor
                 new Vector3( 11.5f, 0f,  63.0f), // 3: Wave 4 — Sandstone Overhangs
                 new Vector3(  7.0f, 0f,  81.0f), // 4: Wave 5 — Abandoned Wagon Ambush
                 new Vector3( -4.0f, 0f,  98.5f), // 5: Wave 6 — Prairie Fence Hollow
-                new Vector3(-13.5f, 0f, 116.5f), // 6: Wave 7 — Outlaw Outpost Ridge
-                new Vector3( -8.5f, 0f, 135.0f), // 7: Wave 8 — Red Rock Narrows
-                new Vector3( -3.0f, 0f, 154.0f)  // 8: Wave 9 — Canyon Mesa Basin (+ Final Boss Duel!)
+                new Vector3(-13.5f, 0f, 116.5f), // 6: Wave 7 — Entrée du Canyon
+                new Vector3( -8.5f, 0f, 135.0f), // 7: Wave 8 — Gorge Rocailleuse
+                new Vector3( -3.0f, 0f, 154.0f), // 8: Wave 9 — Défilé des Blocs
+                new Vector3( -1.0f, 0f, 173.0f), // 9: Wave 10 — Corniches du Canyon
+                new Vector3(  0.0f, 0f, 192.0f)  // 10: Wave 11 — Sortie du Canyon (+ Duel El Diablo!)
             };
 
             var envRoot = new GameObject("WesternPlainsEnvironment");
             Terrain terrain = BuildLevel2PlainsTerrain(envRoot.transform, waypoints);
-            BuildWesternMountainRanges(envRoot.transform, 155f);
+            BuildWesternMountainRanges(envRoot.transform, 210f);
             BuildVolumetricCloudLayers(envRoot.transform);
             BuildDesertDustParticles(envRoot.transform);
 
@@ -3850,9 +3852,11 @@ namespace Dustland.Editor
                 "VAGUE 4 — FALAISES DE GRÈS",
                 "VAGUE 5 — CHARIOT ABANDONNÉ",
                 "VAGUE 6 — CLÔTURE DE LA PRAIRIE",
-                "VAGUE 7 — CAMP DES HORS-LA-LOI",
-                "VAGUE 8 — GORGE ROUGE",
-                "VAGUE 9 — BASSIN DU CANYON"
+                "VAGUE 7 — ENTRÉE DU CANYON",
+                "VAGUE 8 — GORGE ROCAILLEUSE",
+                "VAGUE 9 — DÉFILÉ DES BLOCS",
+                "VAGUE 10 — CORNICHES DU CANYON",
+                "VAGUE 11 — SORTIE DU CANYON"
             };
 
             Mesh rockMesh = AssetDatabase.LoadAssetAtPath<Mesh>(EnvArtDir + "/Mesh_DesertRock.asset");
@@ -3903,12 +3907,60 @@ namespace Dustland.Editor
                     Vector3 behindPos = coverPos + right * (sideSign * spawnOffset) + fwd * 2.0f;
                     Vector3 alleyPos = coverPos + right * (sideSign * (spawnOffset * 0.5f)) + fwd * 1.0f;
 
-                    // Place varied classic natural desert boulders on the shoulders (sunk cleanly into ground)
-                    if (s < 2)
+                    // In Canyon waves (Waves 8-11), slot 3 perches on a grounded ROCK BLOCK LEDGE and falls when killed!
+                    if (w >= 7 && s == 3)
+                    {
+                        float sniperSide = (w % 2 == 0) ? -1f : 1f;
+                        var ledgeRk = coverRockPool[(w + 1) % coverRockPool.Length];
+                        Vector3 ledgePos = wp + fwd * 15.6f + right * (sniperSide * 5.6f);
+                        GameObject rockLedge = PlaceImportedProp(
+                            envRoot.transform, terrain, $"CanyonSniperRock_W{w + 1}",
+                            ledgeRk.obj, ledgeRk.alb, null, ledgeRk.mat,
+                            ledgePos.x, ledgePos.z, (w * 53f) % 360f, 5.8f, 0.95f
+                        );
+                        float ledgeTopY = terrain.SampleHeight(ledgePos) + terrain.transform.position.y + 2.8f;
+                        if (rockLedge != null)
+                        {
+                            var mrs = rockLedge.GetComponentsInChildren<MeshRenderer>();
+                            if (mrs != null && mrs.Length > 0)
+                            {
+                                Bounds b = mrs[0].bounds;
+                                for (int m = 1; m < mrs.Length; m++) b.Encapsulate(mrs[m].bounds);
+                                ledgeTopY = b.max.y - 0.24f;
+                            }
+                            AddCoverCollider(rockLedge, new Vector3(0.82f, 0.72f, 0.78f));
+                        }
+                        Vector3 perchPos = new Vector3(ledgePos.x, ledgeTopY, ledgePos.z);
+                        Vector3 fallDir = (-right * sniperSide * 0.82f - fwd * 0.56f).normalized;
+                        waveTargets[w][s] = SpawnOutlaw(
+                            enemiesRoot.transform, terrain, $"CanyonRockSniper_W{w + 1}",
+                            (w % 2 == 0) ? e2Obj : e1Obj,
+                            (w % 2 == 0) ? e2Alb : e1Alb,
+                            (w % 2 == 0) ? e2Mat : e1Mat,
+                            scale: 2.02f,
+                            hp: 2,
+                            isBoss: false,
+                            damage: 12,
+                            runSpeed: 3.4f,
+                            behindBuilding: perchPos,
+                            alleyExit: perchPos,
+                            coverSpot: perchPos,
+                            flankSpot: perchPos,
+                            delaySec: 0.45f,
+                            sidePeek: 0f,
+                            rooftop: true,
+                            roofOutwardDir: fallDir
+                        );
+                        continue;
+                    }
+
+                    // Place varied classic natural desert boulders on the shoulders & inside the canyon for real rock cover!
+                    if (s < 2 || (inCanyonWave && s == 2))
                     {
                         var rk = coverRockPool[(w + s) % coverRockPool.Length];
                         Vector3 boulderPos = coverPos - fwd * 1.65f;
-                        GameObject rockCover = PlaceImportedProp(envRoot.transform, terrain, $"DesertCoverRock_W{w + 1}_{s + 1}", rk.obj, rk.alb, null, rk.mat, boulderPos.x, boulderPos.z, (w * 67f + s * 113f) % 360f, rk.sc, 0.22f);
+                        float rkScale = inCanyonWave ? rk.sc * 1.15f : rk.sc;
+                        GameObject rockCover = PlaceImportedProp(envRoot.transform, terrain, $"DesertCoverRock_W{w + 1}_{s + 1}", rk.obj, rk.alb, null, rk.mat, boulderPos.x, boulderPos.z, (w * 67f + s * 113f) % 360f, rkScale, 0.35f);
                         AddCoverCollider(rockCover, new Vector3(0.85f, 0.55f, 0.78f));
                     }
 
@@ -4322,7 +4374,7 @@ namespace Dustland.Editor
 
             const int hmRes = 257;
             const float sizeX = 320f;
-            const float sizeZ = 340f;
+            const float sizeZ = 420f;
             const float maxHeight = 46f;
             const float originX = -160f;
             const float originZ = -60f;
@@ -4340,7 +4392,7 @@ namespace Dustland.Editor
                     float nx = x / (float)(hmRes - 1);
                     float wx = originX + nx * sizeX;
 
-                    // Distance to the winding plains & canyon corridor polyline (including canyon extension past Wave 9!)
+                    // Distance to the winding plains & OPEN canyon corridor polyline (stays open all the way to z=360!)
                     float minDist = 999f;
                     Vector3 p = new Vector3(wx, 0f, wz);
                     for (int i = 0; i < trailWaypoints.Length - 1; i++)
@@ -4356,22 +4408,26 @@ namespace Dustland.Editor
                     float dStart = Vector3.Distance(p, new Vector3(0f, 0f, Mathf.Clamp(wz, -15f, 12f)));
                     if (dStart < minDist) minDist = dStart;
                     Vector3 lastWp = trailWaypoints[trailWaypoints.Length - 1];
-                    float dCanyonDeep = Vector3.Distance(p, new Vector3(lastWp.x, 0f, Mathf.Clamp(wz, lastWp.z, 215f)));
+                    float dCanyonDeep = Vector3.Distance(p, new Vector3(lastWp.x, 0f, Mathf.Clamp(wz, lastWp.z, 360f)));
                     if (dCanyonDeep < minDist) minDist = dCanyonDeep;
 
-                    // Open Monument-Valley foothills early -> TRUE TOWERING 40m CANYON CORRIDOR between 2 mountains past z=108!
-                    float canyonFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(102f, 134f, wz));
-                    float plainsHill = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9.0f, 40f, minDist));
-                    float steepCanyonWall = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10.5f, 23.5f, minDist)) * canyonFactor;
+                    // Sharp stepped rocky canyon walls from z=104..228, then flare OPEN into sunlit distant mountain valley!
+                    float canyonEnter = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(102f, 126f, wz));
+                    float canyonExitOpen = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(226f, 278f, wz));
+                    float canyonFactor = canyonEnter * canyonExitOpen;
+                    float plainsHill = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10.0f, 40f, minDist));
+                    // Steep, crisp rocky cliff rise (10m -> 16.5m) instead of soft rounded hills!
+                    float steepCanyonWall = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10.0f, 16.5f, minDist)) * canyonFactor;
 
-                    float n1 = Mathf.PerlinNoise(wx * 0.018f + 11.4f, wz * 0.018f + 5.7f);
-                    float n2 = Mathf.PerlinNoise(wx * 0.055f + 3.2f, wz * 0.055f + 17.9f);
-                    float trailGentleSlope = Mathf.Sin(wz * 0.024f) * 0.45f + 0.9f;
+                    float n1 = Mathf.PerlinNoise(wx * 0.022f + 11.4f, wz * 0.022f + 5.7f);
+                    float n2 = Mathf.PerlinNoise(wx * 0.075f + 3.2f, wz * 0.075f + 17.9f);
+                    float crag = Mathf.Abs(Mathf.PerlinNoise(wx * 0.14f + 7.1f, wz * 0.14f + 2.9f) - 0.5f) * 2.0f;
+                    float trailGentleSlope = Mathf.Sin(wz * 0.020f) * 0.40f + 0.85f;
 
-                    // Stepped geological sandstone terraces on the towering canyon walls (34m-43m high!)
-                    float rawWallH = (32.0f + n1 * 9.5f + n2 * 3.0f) * steepCanyonWall;
-                    float steppedWallH = rawWallH - Mathf.Sin(rawWallH * 0.65f) * 0.95f * steepCanyonWall;
-                    float hillH = (n1 * 11.0f + n2 * 2.8f) * plainsHill * (1f - canyonFactor * 0.6f) + steppedWallH;
+                    // Crisp multi-tiered rocky sandstone strata cliffs (32m-43m high)
+                    float rawWallH = (31.0f + n1 * 9.5f + crag * 3.8f) * steepCanyonWall;
+                    float steppedWallH = rawWallH - Mathf.Sin(rawWallH * 0.85f) * 1.45f * steepCanyonWall;
+                    float hillH = (n1 * 10.5f + n2 * 2.6f) * plainsHill * (1f - canyonFactor * 0.72f) + steppedWallH;
 
                     float hMeters = Mathf.Clamp(trailGentleSlope + hillH, 0.2f, maxHeight - 0.5f);
                     heights[y, x] = hMeters / maxHeight;
@@ -4422,7 +4478,7 @@ namespace Dustland.Editor
                     float dStart = Vector3.Distance(p, new Vector3(0f, 0f, Mathf.Clamp(wz, -15f, 12f)));
                     if (dStart < minDist) minDist = dStart;
                     Vector3 lastWp = trailWaypoints[trailWaypoints.Length - 1];
-                    float dCanyonDeep = Vector3.Distance(p, new Vector3(lastWp.x, 0f, Mathf.Clamp(wz, lastWp.z, 215f)));
+                    float dCanyonDeep = Vector3.Distance(p, new Vector3(lastWp.x, 0f, Mathf.Clamp(wz, lastWp.z, 360f)));
                     if (dCanyonDeep < minDist) minDist = dCanyonDeep;
 
                     float noiseEdge = (Mathf.PerlinNoise(wx * 0.12f + 2.3f, wz * 0.12f + 7.1f) - 0.5f) * 2.4f;
@@ -4494,7 +4550,7 @@ namespace Dustland.Editor
                 (drRoot + "/DesertStones/DesertStones.obj", drRoot + "/DesertStones/DesertStones_Albedo.png", MaterialsDir + "/Mat_DesertStones.mat", 8.0f, 12.5f)
             };
 
-            // Place the distinctive 4-column Sandstone2 ONLY ONCE far away on a distant left ridge!
+            // Place the distinctive 4-column Sandstone2 ONLY ONCE far away on a distant left ridge in the open plains!
             PlaceImportedProp(
                 propsRoot.transform, terrain, "DistantLandmark_4Columns",
                 drRoot + "/Sandstone2/Sandstone2.obj",
@@ -4503,18 +4559,8 @@ namespace Dustland.Editor
                 -36.0f, 78.0f, 28f, 15.0f, 1.8f
             );
 
-            // Place the tall SandstoneDesertRock spire ONLY ONCE far away on a distant right ridge!
-            PlaceImportedProp(
-                propsRoot.transform, terrain, "DistantLandmark_DesertSpire",
-                drRoot + "/SandstoneDesertRock/SandstoneDesertRock.obj",
-                drRoot + "/SandstoneDesertRock/SandstoneDesertRock_Albedo.png",
-                null, MaterialsDir + "/Mat_SandstoneDesertRock.mat",
-                36.0f, 112.0f, -32f, 16.5f, 2.0f
-            );
-
             System.Random rng = new System.Random(1894);
-            // Place natural sandstone formations ONLY in the open plains (z < 105) where ground is gently sloped (ZERO floating in canyon!)
-            // Inside the canyon (z >= 105), the towering 40m sculpted red-orange sandstone mountain walls form a pure, seamless gorge!
+            // Place natural sandstone formations in the open plains (z < 105) AND grounded rocky talus blocks lining the base of the canyon walls (z >= 105)!
             for (int w = 0; w < waypoints.Length; w++)
             {
                 Vector3 wp = waypoints[w];
@@ -4545,6 +4591,21 @@ namespace Dustland.Editor
                     float cx = wp.x + cSide * Mathf.Lerp(9.5f, 15.0f, (float)rng.NextDouble());
                     float cz = wp.z + Mathf.Lerp(-4f, 6f, (float)rng.NextDouble());
                     PlaceImportedProp(propsRoot.transform, terrain, $"PlainsCactus_{w:00}", cactusRoot + "/Cactus_1.obj", cactusRoot + "/Cactus_1_Albedo.png", null, MaterialsDir + "/Mat_Cactus_1.mat", cx, cz, (float)rng.NextDouble() * 360f, Mathf.Lerp(2.6f, 3.8f, (float)rng.NextDouble()), 0.18f);
+                }
+                else
+                {
+                    // Grounded rocky talus boulders wedged solidly into the base of both canyon walls (makes the canyon rugged & rocky, ZERO floating!)
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        for (int b = 0; b < 2; b++)
+                        {
+                            var oc = classicCliffs[(w * 3 + b + (side > 0 ? 1 : 0)) % classicCliffs.Length];
+                            float bx = wp.x + side * Mathf.Lerp(8.8f, 10.6f, (float)rng.NextDouble());
+                            float bz = wp.z + (b == 0 ? -4.5f : 6.5f) + Mathf.Lerp(-2f, 2f, (float)rng.NextDouble());
+                            float sc = Mathf.Lerp(4.8f, 7.2f, (float)rng.NextDouble());
+                            PlaceImportedProp(propsRoot.transform, terrain, $"CanyonBaseBoulder_{w}_{side}_{b}", oc.obj, oc.alb, null, oc.mat, bx, bz, (float)rng.NextDouble() * 360f, sc, 1.35f);
+                        }
+                    }
                 }
             }
 
@@ -4748,7 +4809,7 @@ namespace Dustland.Editor
             cfg.steadyMaxWaitSeconds = 3.6f;
             cfg.minReactionMs = 580;
             cfg.maxReactionMs = 680;
-            cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/Dusty Frontier Ambience.mp3");
+            cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/duel.mp3");
             cfg.readyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelReady.wav");
             cfg.steadyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelSteady.wav");
             cfg.goCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelGo.wav");
@@ -5510,7 +5571,7 @@ namespace Dustland.Editor
             cfg.steadyMaxWaitSeconds = 3.5f;
             cfg.minReactionMs = 520;
             cfg.maxReactionMs = 620;
-            cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/Dusty Frontier Ambience.mp3");
+            cfg.duelAmbienceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/Ambience/duel.mp3");
             cfg.readyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelReady.wav");
             cfg.steadyCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelSteady.wav");
             cfg.goCueClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_DuelGo.wav");
