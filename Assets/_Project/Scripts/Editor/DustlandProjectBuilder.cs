@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.9";
-            PlayerSettings.Android.bundleVersionCode = 10;
+            PlayerSettings.bundleVersion = "1.0.10";
+            PlayerSettings.Android.bundleVersionCode = 11;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -2150,7 +2150,8 @@ namespace Dustland.Editor
             updBtnRt.pivot = new Vector2(1, 1);
             updBtnRt.anchoredPosition = new Vector2(-42, -28);
 
-            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.6", font, 22, new Color(0.95f, 0.88f, 0.72f, 0.94f), TextAlignmentOptions.Right);
+            TMP_Text versionStatusTxt = CreateText(safeGo.transform, "VersionStatusText", "v1.0.10", font, 23, new Color(0.28f, 0.14f, 0.06f, 1.0f), TextAlignmentOptions.Right);
+            versionStatusTxt.fontStyle = FontStyles.Bold;
             var verRt = versionStatusTxt.rectTransform;
             verRt.anchorMin = new Vector2(1, 1);
             verRt.anchorMax = new Vector2(1, 1);
@@ -4666,6 +4667,71 @@ namespace Dustland.Editor
                     g.isStatic = true;
                     g.AddComponent<MeshFilter>().sharedMesh = grassMesh;
                     g.AddComponent<MeshRenderer>().sharedMaterial = (i % 3 == 0 && bushMat != null) ? bushMat : grassMat;
+                }
+            }
+
+            // 5b. Detailed Level 2 Desert Plants (Plante_1 & Plante_2) grounded along trail shoulders & canyon floor edges
+            string l2PropsRoot = ProjectRoot + "/Art/Props/Level2";
+            for (int p = 0; p < 28; p++)
+            {
+                int seg = p % (waypoints.Length - 1);
+                float u = ((p * 0.37f) % 1f);
+                Vector3 center = Vector3.Lerp(waypoints[seg], waypoints[seg + 1], u);
+                float side = (p % 2 == 0) ? -1f : 1f;
+                bool inCanyonZone = (center.z >= 102f);
+                float lat = side * Mathf.Lerp(4.6f, inCanyonZone ? 7.6f : 13.5f, (float)rng.NextDouble());
+                float px = center.x + lat;
+                float pz = center.z + Mathf.Lerp(-2.5f, 2.5f, (float)rng.NextDouble());
+                bool isP1 = (p % 2 == 0);
+                string pObj = isP1 ? l2PropsRoot + "/Plante_1/Plante_1.obj" : l2PropsRoot + "/Plante_2/Plante_2.obj";
+                string pAlb = isP1 ? l2PropsRoot + "/Plante_1/Plante_1_Albedo.png" : l2PropsRoot + "/Plante_2/Plante_2_Albedo.png";
+                string pMat = isP1 ? MaterialsDir + "/Mat_Plante_1.mat" : MaterialsDir + "/Mat_Plante_2.mat";
+                float pScale = Mathf.Lerp(1.25f, 2.15f, (float)rng.NextDouble());
+                PlaceImportedProp(propsRoot.transform, terrain, $"Level2_Plante_{(isP1 ? "1" : "2")}_{p + 1:00}", pObj, pAlb, null, pMat, px, pz, (float)rng.NextDouble() * 360f, pScale, 0.08f, doubleSided: true);
+            }
+
+            // 5c. Animated Western Crows soaring & flapping coherently across the Plains & Canyon sky with crow caw SFX!
+            string crowDir = ProjectRoot + "/Art/Characters/Animals/Corbeau";
+            GameObject crowModel = AssetDatabase.LoadAssetAtPath<GameObject>(crowDir + "/Corbeau.obj");
+            AudioClip crowCawClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + "/Audio/SFX/SFX_CrowCaw.wav");
+            if (crowModel != null)
+            {
+                Texture2D crowAlb = AssetDatabase.LoadAssetAtPath<Texture2D>(crowDir + "/Corbeau_Albedo.png");
+                Material crowMat = CreateUrpLitMaterial(MaterialsDir + "/Mat_Corbeau.mat", crowAlb, null, Color.white, smoothness: 0.12f, doubleSided: true);
+                (Vector3 center, float rx, float rz, float speed, float phase, float sc)[] crowFlock =
+                {
+                    (new Vector3(  0f, 16.5f,  36f), 22f, 16f,  0.34f, 0.0f, 1.65f),
+                    (new Vector3(  5f, 19.0f,  58f), 25f, 18f, -0.29f, 2.1f, 1.55f),
+                    (new Vector3( -4f, 17.5f,  92f), 24f, 19f,  0.31f, 4.2f, 1.70f),
+                    (new Vector3( -8f, 21.5f, 132f), 14f, 20f,  0.36f, 1.3f, 1.65f),
+                    (new Vector3( -2f, 23.0f, 164f), 13f, 18f, -0.33f, 3.5f, 1.75f),
+                    (new Vector3(  1f, 20.5f, 196f), 16f, 22f,  0.30f, 5.1f, 1.70f)
+                };
+                for (int c = 0; c < crowFlock.Length; c++)
+                {
+                    var cf = crowFlock[c];
+                    GameObject crowGo = (GameObject)PrefabUtility.InstantiatePrefab(crowModel);
+                    crowGo.name = $"FlyingCrow_{c + 1}";
+                    crowGo.transform.SetParent(propsRoot.transform, false);
+                    crowGo.transform.position = cf.center;
+                    crowGo.transform.localScale = Vector3.one * cf.sc;
+                    crowGo.isStatic = false;
+                    foreach (MeshRenderer mr in crowGo.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        mr.sharedMaterial = crowMat;
+                        mr.shadowCastingMode = ShadowCastingMode.On;
+                    }
+                    var crowCtrl = crowGo.AddComponent<FlyingCrowController>();
+                    SerializedObject cso = new SerializedObject(crowCtrl);
+                    cso.FindProperty("orbitCenter").vector3Value = cf.center;
+                    cso.FindProperty("radiusX").floatValue = cf.rx;
+                    cso.FindProperty("radiusZ").floatValue = cf.rz;
+                    cso.FindProperty("angularSpeed").floatValue = cf.speed;
+                    cso.FindProperty("phaseOffset").floatValue = cf.phase;
+                    cso.FindProperty("crowCawClip").objectReferenceValue = crowCawClip;
+                    cso.FindProperty("minCawInterval").floatValue = 7.5f + c * 1.1f;
+                    cso.FindProperty("maxCawInterval").floatValue = 16.0f + c * 1.5f;
+                    cso.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
 
