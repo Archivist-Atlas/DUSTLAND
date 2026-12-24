@@ -83,8 +83,8 @@ namespace Dustland.Editor
         [MenuItem("Dustland/Build Android APK (Builds/DUSTLAND_Phase1.apk)")]
         public static void BuildAndroidApk()
         {
-            PlayerSettings.bundleVersion = "1.0.1";
-            PlayerSettings.Android.bundleVersionCode = 2;
+            PlayerSettings.bundleVersion = "1.0.2";
+            PlayerSettings.Android.bundleVersionCode = 3;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.optimizedFramePacing = false;
             string buildsDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds");
@@ -2861,8 +2861,8 @@ namespace Dustland.Editor
             SerializedProperty railGrunts = rso.FindProperty("enemyHurtGruntClips");
             if (railGrunts != null)
             {
-                railGrunts.arraySize = 4;
-                for (int g = 0; g < 4; g++)
+                railGrunts.arraySize = 8;
+                for (int g = 0; g < 8; g++)
                 {
                     railGrunts.GetArrayElementAtIndex(g).objectReferenceValue =
                         AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + $"/Audio/SFX/SFX_EnemyHurt_{g + 1}.wav");
@@ -3679,12 +3679,7 @@ namespace Dustland.Editor
             SerializedProperty gruntProp = tso.FindProperty("hurtGruntClips");
             if (gruntProp != null)
             {
-                gruntProp.arraySize = 4;
-                for (int g = 0; g < 4; g++)
-                {
-                    gruntProp.GetArrayElementAtIndex(g).objectReferenceValue =
-                        AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + $"/Audio/SFX/SFX_EnemyHurt_{g + 1}.wav");
-                }
+                gruntProp.arraySize = 0; // Handled cleanly in 2D with anti-repeat & silent quick-kill logic in Level1RailController
             }
             if (roofOutwardDir.HasValue)
             {
@@ -4237,8 +4232,8 @@ namespace Dustland.Editor
             SerializedProperty railGrunts = rso.FindProperty("enemyHurtGruntClips");
             if (railGrunts != null)
             {
-                railGrunts.arraySize = 4;
-                for (int g = 0; g < 4; g++)
+                railGrunts.arraySize = 8;
+                for (int g = 0; g < 8; g++)
                 {
                     railGrunts.GetArrayElementAtIndex(g).objectReferenceValue =
                         AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + $"/Audio/SFX/SFX_EnemyHurt_{g + 1}.wav");
@@ -5095,8 +5090,8 @@ namespace Dustland.Editor
             SerializedProperty railGrunts = rso.FindProperty("enemyHurtGruntClips");
             if (railGrunts != null)
             {
-                railGrunts.arraySize = 4;
-                for (int g = 0; g < 4; g++)
+                railGrunts.arraySize = 8;
+                for (int g = 0; g < 8; g++)
                 {
                     railGrunts.GetArrayElementAtIndex(g).objectReferenceValue =
                         AssetDatabase.LoadAssetAtPath<AudioClip>(ProjectRoot + $"/Audio/SFX/SFX_EnemyHurt_{g + 1}.wav");

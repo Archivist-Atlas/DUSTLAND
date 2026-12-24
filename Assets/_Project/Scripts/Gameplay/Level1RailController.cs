@@ -107,6 +107,7 @@ namespace Dustland.Gameplay
         private float _endZ;
         private int _chewTobaccoRemaining;
         private int _currentWaypointIndex;
+        private int _lastGruntIndex = -1;
         private readonly HashSet<OutlawTarget> _activeWaveTargets = new HashSet<OutlawTarget>();
         private Coroutine _hitMarkerRoutine;
         private Coroutine _headshotBannerRoutine;
@@ -566,13 +567,13 @@ namespace Dustland.Gameplay
             {
                 if (hitTarget.TakeHit(1, isHeadshot))
                 {
-                    TriggerHitFeedback(isHeadshot);
+                    TriggerHitFeedback(isHeadshot, hitTarget.IsDefeated);
                     UpdateStatusText();
                 }
             }
         }
 
-        private void TriggerHitFeedback(bool isHeadshot)
+        private void TriggerHitFeedback(bool isHeadshot, bool wasQuickKill)
         {
             AudioClip clip = (isHeadshot && headshotClip != null) ? headshotClip : hitConfirmClip;
             if (clip != null && _sfxSource != null)
@@ -582,7 +583,12 @@ namespace Dustland.Gameplay
             }
             if (enemyHurtGruntClips != null && enemyHurtGruntClips.Length > 0)
             {
-                StartCoroutine(PlayEnemyGruntDelayedRoutine());
+                // Often silent on quick/headshot kills (65% silent) and occasionally silent on body hits (25% silent) for realism!
+                float playChance = (isHeadshot || wasQuickKill) ? 0.35f : 0.75f;
+                if (UnityEngine.Random.value <= playChance)
+                {
+                    StartCoroutine(PlayEnemyGruntDelayedRoutine());
+                }
             }
             if (hitMarkerObject != null)
             {
@@ -601,11 +607,19 @@ namespace Dustland.Gameplay
             // Wait 65ms so the male pain grunt cuts cleanly right after the revolver gunshot crack!
             yield return new WaitForSeconds(0.065f);
             if (_sfxSource == null || enemyHurtGruntClips == null || enemyHurtGruntClips.Length == 0) yield break;
-            AudioClip grunt = enemyHurtGruntClips[UnityEngine.Random.Range(0, enemyHurtGruntClips.Length)];
+
+            int idx = UnityEngine.Random.Range(0, enemyHurtGruntClips.Length);
+            if (enemyHurtGruntClips.Length > 1 && idx == _lastGruntIndex)
+            {
+                idx = (idx + UnityEngine.Random.Range(1, enemyHurtGruntClips.Length)) % enemyHurtGruntClips.Length;
+            }
+            _lastGruntIndex = idx;
+
+            AudioClip grunt = enemyHurtGruntClips[idx];
             if (grunt != null)
             {
-                _sfxSource.pitch = UnityEngine.Random.Range(0.92f, 1.08f);
-                _sfxSource.PlayOneShot(grunt, 0.95f);
+                _sfxSource.pitch = UnityEngine.Random.Range(0.86f, 1.14f);
+                _sfxSource.PlayOneShot(grunt, UnityEngine.Random.Range(0.72f, 0.94f));
             }
         }
 
