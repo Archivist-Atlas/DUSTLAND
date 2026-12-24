@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_Strings_pt
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt
+  m_SharedData: {fileID: 11400000, guid: c108c4cd8eecca6409cba7768c1c237f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1559576576
+    m_Localized: PULAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1588936704
+    m_Localized: VELHO OESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325312
+    m_Localized: INICIAR JOGO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325313
+    m_Localized: "RETOMAR EM UM N\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325314
+    m_Localized: "CR\xC9DITOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325315
+    m_Localized: "RETOMAR EM UM N\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325316
+    m_Localized: "Digite o c\xF3digo de progresso recebido ao final de uma partida
+      anterior."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325317
+    m_Localized: "C\xD3DIGO DO N\xCDVEL..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325318
+    m_Localized: VALIDAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325319
+    m_Localized: "Por favor, digite um c\xF3digo de n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325320
+    m_Localized: "A valida\xE7\xE3o dos c\xF3digos de n\xEDvel ser\xE1 ativada na
+      Fase 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325321
+    m_Localized: "CR\xC9DITOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325322
+    m_Localized: Criador do jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325323
+    m_Localized: Desenvolvimento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325324
+    m_Localized: "Gr\xE1ficos e 3D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325325
+    m_Localized: "M\xFAsica e Som"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325326
+    m_Localized: Agradecimentos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325327
+    m_Localized: FECHAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325328
+    m_Localized: VOLTAR AO MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325329
+    m_Localized: "FASE 2 \u2014 SISTEMA DE JOGO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325330
+    m_Localized: "A navega\xE7\xE3o entre cenas est\xE1 pronta.\n\nO gameplay de
+      tiro com girosc\xF3pio 180\xB0, avan\xE7o autom\xE1tico, zonas de parada e
+      armas ser\xE3o desenvolvidos na Fase 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5693217521664
+    m_Localized: SAIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30443872534528
+    m_Localized: Um jogo desenvolvido em vibe coding por LECOMTE Cyril.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708420308992
+    m_Localized: RECENTRALIZAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708462252032
+    m_Localized: ATIRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52381143613440
+    m_Localized: RECARREGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070812794880
+    m_Localized: TENTAR NOVAMENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349312
+    m_Localized: "VOC\xCA MORREU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349313
+    m_Localized: Os fora da lei levaram a melhor desta vez.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

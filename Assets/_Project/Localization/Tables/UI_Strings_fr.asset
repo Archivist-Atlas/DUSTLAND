@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_Strings_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: c108c4cd8eecca6409cba7768c1c237f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1559576576
+    m_Localized: PASSER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1588936704
+    m_Localized: L'OUEST SAUVAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325312
+    m_Localized: "D\xC9MARRER UNE PARTIE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325313
+    m_Localized: "REPRENDRE \xC0 UN NIVEAU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325314
+    m_Localized: "CR\xC9DITS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325315
+    m_Localized: "REPRENDRE \xC0 UN NIVEAU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325316
+    m_Localized: "Saisissez le code de progression re\xE7u \xE0 la fin d'une partie
+      pr\xE9c\xE9dente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325317
+    m_Localized: CODE DU NIVEAU...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325318
+    m_Localized: VALIDER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325319
+    m_Localized: Veuillez saisir un code de niveau.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325320
+    m_Localized: "La validation des codes de niveau sera activ\xE9e dans la Phase
+      2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325321
+    m_Localized: "CR\xC9DITS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325322
+    m_Localized: "Cr\xE9ateur du jeu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325323
+    m_Localized: "D\xE9veloppement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325324
+    m_Localized: Graphismes & 3D
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325325
+    m_Localized: Musiques & Son
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325326
+    m_Localized: Remerciements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325327
+    m_Localized: FERMER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325328
+    m_Localized: RETOUR AU MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325329
+    m_Localized: "PHASE 2 \u2014 SYST\xC8ME DE JEU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325330
+    m_Localized: "La navigation entre les sc\xE8nes est op\xE9rationnelle.\n\nLe
+      gameplay de tir gyroscopique \xE0 180\xB0, l'avanc\xE9e automatique, les zones
+      d'arr\xEAt et les armes seront d\xE9velopp\xE9s lors de la Phase 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5693217521664
+    m_Localized: QUITTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30443872534528
+    m_Localized: "Un jeu d\xE9velopp\xE9 en vibe coding par LECOMTE Cyril."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708420308992
+    m_Localized: RECENTRER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708462252032
+    m_Localized: TIRER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52381143613440
+    m_Localized: RECHARGER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070812794880
+    m_Localized: RECOMMENCER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349312
+    m_Localized: "VOUS \xCATES MORT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349313
+    m_Localized: Les hors-la-loi ont eu raison de vous cette fois.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

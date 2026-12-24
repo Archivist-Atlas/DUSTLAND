@@ -1,0 +1,66 @@
+# Unity generated directories
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Raw source GLBs / high-poly downloads (multi-GB; processed mobile-ready assets live in Assets/_Project/)
+/datas/
+
+# Asset Store & Addressables generated caches
+Assets/AssetStoreTools*
+Assets/AddressableAssetsData/*/*.bin*
+Assets/StreamingAssets/aa.meta
+Assets/StreamingAssets/aa/*
+
+# IDE & C# generated files
+.vs/
+.vscode/
+.idea/
+.vsconfig
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Unity build outputs
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Signing keys & local secrets
+*.keystore
+*.jks
+*.p12
+.env
+.env.*
+crashlytics-build.properties
+sysinfo.txt
+
+# Python & OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

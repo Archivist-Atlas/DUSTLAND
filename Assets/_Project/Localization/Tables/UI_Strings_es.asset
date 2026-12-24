@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_Strings_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: c108c4cd8eecca6409cba7768c1c237f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1559576576
+    m_Localized: OMITIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1588936704
+    m_Localized: LEJANO OESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325312
+    m_Localized: INICIAR PARTIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325313
+    m_Localized: REANUDAR EN UN NIVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325314
+    m_Localized: "CR\xC9DITOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325315
+    m_Localized: REANUDAR EN UN NIVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325316
+    m_Localized: "Introduce el c\xF3digo de progreso recibido al final de una partida
+      anterior."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325317
+    m_Localized: "C\xD3DIGO DE NIVEL..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325318
+    m_Localized: VALIDAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325319
+    m_Localized: "Por favor, introduce un c\xF3digo de nivel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325320
+    m_Localized: "La validaci\xF3n de c\xF3digos de nivel se activar\xE1 en la Fase
+      2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325321
+    m_Localized: "CR\xC9DITOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325322
+    m_Localized: Creador del juego
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325323
+    m_Localized: Desarrollo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325324
+    m_Localized: "Gr\xE1ficos y 3D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325325
+    m_Localized: "M\xFAsica y Sonido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325326
+    m_Localized: Agradecimientos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325327
+    m_Localized: CERRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325328
+    m_Localized: "VOLVER AL MEN\xDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325329
+    m_Localized: "FASE 2 \u2014 SISTEMA DE JUEGO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325330
+    m_Localized: "La navegaci\xF3n entre escenas funciona correctamente.\n\nEl sistema
+      de disparo girosc\xF3pico a 180\xB0, avance autom\xE1tico, zonas de parada
+      y armas se desarrollar\xE1n en la Fase 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5693217521664
+    m_Localized: SALIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30443872534528
+    m_Localized: Un juego desarrollado en vibe coding por LECOMTE Cyril.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708420308992
+    m_Localized: RECENTRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708462252032
+    m_Localized: DISPARAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52381143613440
+    m_Localized: RECARGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070812794880
+    m_Localized: REINTENTAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349312
+    m_Localized: HAS MUERTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349313
+    m_Localized: "Los forajidos fueron m\xE1s r\xE1pidos esta vez."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_Strings_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: c108c4cd8eecca6409cba7768c1c237f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1559576576
+    m_Localized: SKIP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1588936704
+    m_Localized: WESTERN FRONTIER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325312
+    m_Localized: START GAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325313
+    m_Localized: RESUME AT A LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325314
+    m_Localized: CREDITS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325315
+    m_Localized: RESUME AT A LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325316
+    m_Localized: Enter the progression code received at the end of a previous run.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325317
+    m_Localized: LEVEL CODE...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325318
+    m_Localized: VALIDATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325319
+    m_Localized: Please enter a level code.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325320
+    m_Localized: Level code validation will be activated in Phase 2.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325321
+    m_Localized: CREDITS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325322
+    m_Localized: Game Creator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325323
+    m_Localized: Development
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325324
+    m_Localized: Art & 3D Direction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325325
+    m_Localized: Music & Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325326
+    m_Localized: Special Thanks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325327
+    m_Localized: CLOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325328
+    m_Localized: BACK TO MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325329
+    m_Localized: "PHASE 2 \u2014 WESTERN SHOOTER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325330
+    m_Localized: "Scene navigation is ready.\n\nThe 180\xB0 gyroscope shooting gameplay,
+      automatic trail progression, stop zones, and weapons will be implemented in
+      Phase 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5693217521664
+    m_Localized: QUIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30443872534528
+    m_Localized: A game developed in vibe coding by LECOMTE Cyril.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708420308992
+    m_Localized: RECENTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708462252032
+    m_Localized: FIRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52381143613440
+    m_Localized: RELOAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070812794880
+    m_Localized: RETRY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349312
+    m_Localized: YOU DIED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349313
+    m_Localized: The outlaws got the best of you this time.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

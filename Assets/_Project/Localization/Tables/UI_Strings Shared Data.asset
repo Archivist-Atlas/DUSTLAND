@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI_Strings Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI_Strings
+  m_TableCollectionNameGuidString: c108c4cd8eecca6409cba7768c1c237f
+  m_Entries:
+  - m_Id: 1559576576
+    m_Key: intro_skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1588936704
+    m_Key: menu_subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325312
+    m_Key: menu_start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325313
+    m_Key: menu_resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325314
+    m_Key: menu_credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325315
+    m_Key: resume_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325316
+    m_Key: resume_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325317
+    m_Key: resume_placeholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325318
+    m_Key: resume_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325319
+    m_Key: resume_empty_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325320
+    m_Key: resume_phase2_notice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325321
+    m_Key: credits_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325322
+    m_Key: credits_creator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325323
+    m_Key: credits_dev
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325324
+    m_Key: credits_art
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325325
+    m_Key: credits_music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325326
+    m_Key: credits_thanks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325327
+    m_Key: btn_close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325328
+    m_Key: btn_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325329
+    m_Key: placeholder_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325330
+    m_Key: placeholder_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5693217521664
+    m_Key: menu_quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30443872534528
+    m_Key: credits_tagline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708420308992
+    m_Key: btn_recenter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708462252032
+    m_Key: btn_fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52381143613440
+    m_Key: btn_reload
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070812794880
+    m_Key: btn_retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349312
+    m_Key: gameover_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349313
+    m_Key: gameover_body
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3784886769080598552
+  references:
+    version: 2
+    RefIds:
+    - rid: 3784886769080598552
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797939978649

@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_Strings_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: c108c4cd8eecca6409cba7768c1c237f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1559576576
+    m_Localized: SALTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1588936704
+    m_Localized: SELVAGGIO WEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325312
+    m_Localized: INIZIA PARTITA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325313
+    m_Localized: RIPRENDI DA UN LIVELLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325314
+    m_Localized: CREDITI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325315
+    m_Localized: RIPRENDI DA UN LIVELLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325316
+    m_Localized: Inserisci il codice di progressione ricevuto alla fine di una partita.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325317
+    m_Localized: CODICE LIVELLO...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325318
+    m_Localized: CONFERMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325319
+    m_Localized: Inserisci un codice livello.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325320
+    m_Localized: "La convalida dei codici livello sar\xE0 attivata nella Fase 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325321
+    m_Localized: CREDITI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325322
+    m_Localized: Creatore del gioco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325323
+    m_Localized: Sviluppo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325324
+    m_Localized: Grafica & 3D
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325325
+    m_Localized: Musica e Suono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325326
+    m_Localized: Ringraziamenti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325327
+    m_Localized: CHIUDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325328
+    m_Localized: TORNA AL MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325329
+    m_Localized: "FASE 2 \u2014 SISTEMA DI GIOCO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597325330
+    m_Localized: "La navigazione tra le scene \xE8 attiva.\n\nIl gameplay con giroscopio
+      a 180\xB0, il movimento automatico, le zone di sosta e le armi arriveranno
+      nella Fase 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5693217521664
+    m_Localized: ESCI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30443872534528
+    m_Localized: Un gioco sviluppato in vibe coding da LECOMTE Cyril.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708420308992
+    m_Localized: RICENTRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35708462252032
+    m_Localized: SPARA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52381143613440
+    m_Localized: RICARICA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070812794880
+    m_Localized: RIPROVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349312
+    m_Localized: SEI MORTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60070846349313
+    m_Localized: I fuorilegge hanno avuto la meglio questa volta.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

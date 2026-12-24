@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a50feb7bbe5297b4286465843a8ef9a3, type: 3}
+  m_Name: BossDuelConfig_Boss1
+  m_EditorClassIdentifier: Assembly-CSharp::Dustland.Gameplay.BossDuelConfigSO
+  bossName: BLACK JACK
+  readyDurationSeconds: 1.25
+  steadyMinWaitSeconds: 0.25
+  steadyMaxWaitSeconds: 3.6
+  minReactionMs: 240
+  maxReactionMs: 320
+  duelAmbienceClip: {fileID: 8300000, guid: 58820169bf82c5c4d8a8ce5d5bf43dac, type: 3}
+  readyCueClip: {fileID: 8300000, guid: e4d76b8c8f0a5e7448f8095b367a7d84, type: 3}
+  steadyCueClip: {fileID: 8300000, guid: 325a493cd488bb44ea985422c13cdb2b, type: 3}
+  goCueClip: {fileID: 8300000, guid: d546c781a0203a74b9d6adac0776ce1e, type: 3}
+  bossShotClip: {fileID: 8300000, guid: 055808bb39ba35046af74b0bbac8604b, type: 3}

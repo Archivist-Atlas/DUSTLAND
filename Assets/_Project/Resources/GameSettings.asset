@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48046aa47f283c741920331480d6f93d, type: 3}
+  m_Name: GameSettings
+  m_EditorClassIdentifier: Assembly-CSharp::Dustland.Core.GameSettingsSO
+  introSceneName: 00_Intro
+  mainMenuSceneName: 01_MainMenu
+  level1SceneName: 02_Level1
+  level2SceneName: 03_Level2
+  level3SceneName: 04_Level3
+  gameplayPlaceholderSceneName: 02_GameplayPlaceholder
+  defaultMasterVolume: 1
+  defaultMusicVolume: 0.78
+  defaultAmbienceVolume: 0.28
+  defaultSfxVolume: 0.85
+  musicFadeDuration: 1.25
+  mainMenuMusic: {fileID: 8300000, guid: d129386dcaf6ede49beeb7bbcf16c699, type: 3}
+  level1Music: {fileID: 8300000, guid: 2a883cbf813a23b4c9542e9f7e932793, type: 3}
+  desertWindAmbience: {fileID: 0}
+  mobileTargetFps: 60
+  desktopTargetFps: 120
+  fallbackLocaleCode: fr
